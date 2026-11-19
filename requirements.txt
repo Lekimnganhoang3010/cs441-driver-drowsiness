@@ -1,0 +1,9 @@
+opencv-python
+numpy
+pandas
+tabulate            # for pandas .to_markdown() in dataset_stats.py
+mediapipe==0.10.21  # legacy solutions API used by the cropper
+# training (Phase 2):
+torch
+torchvision
+scikit-learn

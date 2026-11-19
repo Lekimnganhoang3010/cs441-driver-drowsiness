@@ -1,0 +1,18 @@
+# big data: share through the team Drive, not git
+raw/
+data/*/
+frames/*/
+*.zip
+*.mp4
+*.avi
+
+# keep small metadata
+!data/index.csv
+!frames/manifest.csv
+
+# python / OS
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.DS_Store
+.venv/
