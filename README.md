@@ -1,0 +1,106 @@
+# CS441 — Driver Drowsiness Detection
+
+Detect driver drowsiness from a camera by classifying **eyes (open / closed)** and **mouth (yawn / no_yawn)**
+per frame, then fusing over time into alerts.
+Pipeline: MediaPipe Face Mesh → eye & mouth crops → MobileNetV3 per-frame classifiers → temporal fusion
+(PERCLOS, yawn duration). EAR/MAR thresholds are the no-training baseline.
+
+**Team docs**
+- [docs/TEAM_PLAN.md](docs/TEAM_PLAN.md) — phase 1 plan, dependencies, status, "done when" checklist
+- [docs/PERSON_A.md](docs/PERSON_A.md) — frame extraction & dataset building (status + what's next)
+- [docs/PERSON_B.md](docs/PERSON_B.md) — MediaPipe cropper & label cleaning: **read before writing `cropper.py`**
+- [docs/PERSON_C.md](docs/PERSON_C.md) — EAR/MAR baseline: **read before computing metrics**
+- [stats/stats.md](stats/stats.md) — current counts, imbalance flags, face-detection rate
+
+## Current status (Phase 1, D3S stand-in data)
+
+NTHU-DDD access is pending, so the pipeline is built and tested on **D3S**
+([bindujiit/Driver-Drowsiness-Dataset-D3S-](https://github.com/bindujiit/Driver-Drowsiness-Dataset-D3S-)).
+
+| | |
+|---|---|
+| People | 3 (`d3s_sub1`, `d3s_sub2` → train; `d3s_sub3` → val) |
+| Labeled frames | 1,319 (frame-level labels) |
+| Crops | 3,001 (eye: 2,300 · mouth: 701), 224×224 |
+| Face detection | 100% (placeholder cropper) |
+| Conditions | daytime RGB only, no glasses, no IR |
+
+![crop samples](stats/crop_samples.jpg)
+
+## Repo layout
+
+```
+├── scripts/
+│   ├── config.py               shared paths, crop size, label names
+│   ├── index_d3s.py            D3S labeled frames  -> frames/manifest.csv
+│   ├── extract_frames.py       any video, 1-in-N frames -> frames/ + manifest (NTHU, YawDD)
+│   ├── make_splits.py          splits.csv, by PERSON; existing people never move
+│   ├── build_dataset.py        manifest + splits + crop_face() -> data/{eye,mouth}/...
+│   ├── cropper_placeholder.py  temporary crop_face() until Person B adds scripts/cropper.py
+│   ├── dataset_stats.py        counts per class/person/condition + flags -> stats/stats.md
+│   └── manifest_utils.py
+├── frames/manifest.csv         one row per labeled full frame (all sources)
+├── splits.csv                  person_id, subset
+├── data/index.csv              one row per crop (path, class, person, condition)
+├── stats/                      stats.md, crop_failures.csv, sample sheets
+├── raw/        (not in git)    original downloads
+└── data/eye|mouth/ (not in git) crop images
+```
+
+## Agreed interfaces (don't change without telling the team)
+
+| Item | Format |
+|---|---|
+| Crop function | `crop_face(frame_bgr) -> (eye_crops, mouth_crop, landmarks)` or `None` |
+| `eye_crops` | list `[left, right]` — one eye per image (`_L` = left side of the image) |
+| Crop size | 224 × 224, BGR uint8 |
+| Labels | `closed`, `open`, `yawn`, `no_yawn` |
+| Split file | `splits.csv`: `person_id, subset` (`train` / `val`) |
+| Image folders | `data/{eye,mouth}/{train,val}/{class}/<person>_<frame>[_L/_R].png` |
+| Person IDs | prefixed by source: `d3s_sub1`, `nthu_005`, `yawdd_12` |
+| Model | MobileNetV3 (ImageNet weights); folders load with `torchvision.datasets.ImageFolder` |
+
+## Setup
+
+```bash
+conda create -n cs441 python=3.11 -y
+conda activate cs441
+pip install -r requirements.txt     # mediapipe pinned to 0.10.21 (legacy mp.solutions API)
+```
+
+## Getting the data
+
+Images are not in git. Either:
+- **Download the built crops**: `data.zip` from the team Drive → unzip at the repo root (*link: ADD DRIVE LINK*), or
+- **Rebuild from raw**: download D3S from the links in its GitHub README, unzip into `raw/d3s/`
+  (so you have `raw/d3s/D3SSubjectData/Sub1/...`, `raw/d3s/D3SVideoFrames/`, `raw/d3s/dataset.mp4`), then:
+
+```bash
+python scripts/index_d3s.py
+python scripts/make_splits.py --val d3s_sub3     # splits.csv is already in git; this keeps it
+python scripts/build_dataset.py
+python scripts/dataset_stats.py
+```
+
+`build_dataset.py` options: `--limit 50` (quick test), `--grayscale` (gray → 3 channels, to match IR),
+`--overwrite` (redo existing crops; needed when the cropper changes or when switching `--grayscale`).
+
+## D3S label mapping
+
+| D3S folder | eye | mouth | note |
+|---|---|---|---|
+| Eyeclose | closed | — | |
+| Neutral | open | no_yawn | |
+| Happy | open | no_yawn | smile = hard negative for yawn (Sub1 has none) |
+| Yawn | — | yawn | eyes squint during yawns → not used for the eye model |
+
+D3S file names are frame numbers of `dataset.mp4` (`D3SSubjectData/Sub1/Yawn/482.jpg` is byte-identical to
+`D3SVideoFrames/482.jpg`), so labels are **frame-level**. The two `.xlsx` files in the D3S download are
+unrelated and ignored.
+
+## IR vs RGB policy
+
+D3S is RGB. NTHU-DDD night clips are infrared. Crops keep their original color by default;
+`--grayscale` writes gray copied to 3 channels so MobileNetV3 still gets 3-channel input. When IR and RGB are
+mixed: train on grayscale crops (or random-grayscale augmentation) and report RGB and IR results separately.
+Every crop's `is_ir` / `lighting` / `glasses` is in `data/index.csv`.
