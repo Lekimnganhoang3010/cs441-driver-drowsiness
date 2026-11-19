@@ -70,10 +70,27 @@ pip install -r requirements.txt     # mediapipe pinned to 0.10.21 (legacy mp.sol
 
 ## Getting the data
 
-Images are not in git. Either:
-- **Download the built crops**: `data.zip` from the team Drive → unzip at the repo root (*link: ADD DRIVE LINK*), or
-- **Rebuild from raw**: download D3S from the links in its GitHub README, unzip into `raw/d3s/`
-  (so you have `raw/d3s/D3SSubjectData/Sub1/...`, `raw/d3s/D3SVideoFrames/`, `raw/d3s/dataset.mp4`), then:
+Images are too big for git, so they're shared on Google Drive. Pick **one** option:
+
+**Option 1 — download the ready-made crops (easiest, for training / Phase 2)**
+1. Download `data_crops.zip` (153 MB) from the team Drive: *ADD DRIVE LINK*
+2. Move it into your cloned repo folder (the one with `README.md`) and unzip it there:
+   ```bash
+   cd cs441-driver-drowsiness
+   unzip data_crops.zip        # creates data/eye/... and data/mouth/...
+   ```
+3. Check: `ls data/eye/train` should show `closed  open`.
+
+**Option 2 — rebuild everything from the raw D3S files (needed for EAR/MAR on full frames, or to re-crop)**
+1. Open the [D3S GitHub page](https://github.com/bindujiit/Driver-Drowsiness-Dataset-D3S-) and download from its
+   Google Drive links: the video (`dataset.mp4`), the video frames zip, and the annotated subject data zip.
+2. Create `raw/d3s/` inside the repo, put `dataset.mp4` there and unzip both zips into it, so you end up with:
+   ```
+   raw/d3s/dataset.mp4
+   raw/d3s/D3SVideoFrames/1.jpg ...
+   raw/d3s/D3SSubjectData/Sub1/Eyeclose/174.jpg ...
+   ```
+3. Then run:
 
 ```bash
 python scripts/index_d3s.py
