@@ -1,0 +1,122 @@
+frame_path,part,person_id,problem,suggested_label,ear,mar
+raw/d3s/D3SSubjectData/Sub1/Neutral/116.jpg,eye,d3s_sub1,labeled open but eye closed (blink / EAR<0.12),closed,0.098,0.008
+raw/d3s/D3SSubjectData/Sub1/Neutral/117.jpg,eye,d3s_sub1,labeled open but eye closed (blink / EAR<0.12),closed,0.082,0.008
+raw/d3s/D3SSubjectData/Sub2/Happy/1428.jpg,eye,d3s_sub2,labeled open but eye closed (blink / EAR<0.12),closed,0.114,0.15
+raw/d3s/D3SSubjectData/Sub2/Happy/1429.jpg,eye,d3s_sub2,labeled open but eye closed (blink / EAR<0.12),closed,0.117,0.15
+raw/d3s/D3SSubjectData/Sub2/Happy/1431.jpg,eye,d3s_sub2,labeled open but eye closed (blink / EAR<0.12),closed,0.114,0.134
+raw/d3s/D3SSubjectData/Sub2/Happy/1432.jpg,eye,d3s_sub2,labeled open but eye closed (blink / EAR<0.12),closed,0.101,0.131
+raw/d3s/D3SSubjectData/Sub2/Happy/1433.jpg,eye,d3s_sub2,labeled open but eye closed (blink / EAR<0.12),closed,0.105,0.127
+raw/d3s/D3SSubjectData/Sub2/Happy/1434.jpg,eye,d3s_sub2,labeled open but eye closed (blink / EAR<0.12),closed,0.099,0.13
+raw/d3s/D3SSubjectData/Sub2/Happy/1435.jpg,eye,d3s_sub2,labeled open but eye closed (blink / EAR<0.12),closed,0.092,0.132
+raw/d3s/D3SSubjectData/Sub2/Happy/1436.jpg,eye,d3s_sub2,labeled open but eye closed (blink / EAR<0.12),closed,0.055,0.149
+raw/d3s/D3SSubjectData/Sub2/Happy/1437.jpg,eye,d3s_sub2,labeled open but eye closed (blink / EAR<0.12),closed,0.036,0.136
+raw/d3s/D3SSubjectData/Sub2/Happy/1438.jpg,eye,d3s_sub2,labeled open but eye closed (blink / EAR<0.12),closed,0.031,0.132
+raw/d3s/D3SSubjectData/Sub2/Happy/1439.jpg,eye,d3s_sub2,labeled open but eye closed (blink / EAR<0.12),closed,0.032,0.14
+raw/d3s/D3SSubjectData/Sub2/Happy/1440.jpg,eye,d3s_sub2,labeled open but eye closed (blink / EAR<0.12),closed,0.019,0.151
+raw/d3s/D3SSubjectData/Sub2/Happy/1441.jpg,eye,d3s_sub2,labeled open but eye closed (blink / EAR<0.12),closed,0.012,0.143
+raw/d3s/D3SSubjectData/Sub2/Happy/1442.jpg,eye,d3s_sub2,labeled open but eye closed (blink / EAR<0.12),closed,0.025,0.176
+raw/d3s/D3SSubjectData/Sub2/Happy/1443.jpg,eye,d3s_sub2,labeled open but eye closed (blink / EAR<0.12),closed,0.021,0.169
+raw/d3s/D3SSubjectData/Sub2/Happy/1444.jpg,eye,d3s_sub2,labeled open but eye closed (blink / EAR<0.12),closed,0.031,0.153
+raw/d3s/D3SSubjectData/Sub2/Happy/1445.jpg,eye,d3s_sub2,labeled open but eye closed (blink / EAR<0.12),closed,0.055,0.156
+raw/d3s/D3SSubjectData/Sub2/Happy/1446.jpg,eye,d3s_sub2,labeled open but eye closed (blink / EAR<0.12),closed,0.097,0.178
+raw/d3s/D3SSubjectData/Sub2/Happy/1447.jpg,eye,d3s_sub2,labeled open but eye closed (blink / EAR<0.12),closed,0.099,0.176
+raw/d3s/D3SSubjectData/Sub2/Happy/1449.jpg,eye,d3s_sub2,labeled open but eye closed (blink / EAR<0.12),closed,0.105,0.163
+raw/d3s/D3SSubjectData/Sub2/Happy/1450.jpg,eye,d3s_sub2,labeled open but eye closed (blink / EAR<0.12),closed,0.038,0.173
+raw/d3s/D3SSubjectData/Sub2/Happy/1451.jpg,eye,d3s_sub2,labeled open but eye closed (blink / EAR<0.12),closed,0.026,0.16
+raw/d3s/D3SSubjectData/Sub2/Happy/1452.jpg,eye,d3s_sub2,labeled open but eye closed (blink / EAR<0.12),closed,0.041,0.15
+raw/d3s/D3SSubjectData/Sub2/Happy/1453.jpg,eye,d3s_sub2,labeled open but eye closed (blink / EAR<0.12),closed,0.107,0.155
+raw/d3s/D3SSubjectData/Sub2/Happy/1464.jpg,eye,d3s_sub2,labeled open but eye closed (blink / EAR<0.12),closed,0.109,0.163
+raw/d3s/D3SSubjectData/Sub2/Happy/1467.jpg,eye,d3s_sub2,labeled open but eye closed (blink / EAR<0.12),closed,0.115,0.153
+raw/d3s/D3SSubjectData/Sub2/Happy/1468.jpg,eye,d3s_sub2,labeled open but eye closed (blink / EAR<0.12),closed,0.111,0.145
+raw/d3s/D3SSubjectData/Sub2/Happy/1469.jpg,eye,d3s_sub2,labeled open but eye closed (blink / EAR<0.12),closed,0.113,0.15
+raw/d3s/D3SSubjectData/Sub2/Happy/1471.jpg,eye,d3s_sub2,labeled open but eye closed (blink / EAR<0.12),closed,0.099,0.181
+raw/d3s/D3SSubjectData/Sub2/Happy/1472.jpg,eye,d3s_sub2,labeled open but eye closed (blink / EAR<0.12),closed,0.111,0.176
+raw/d3s/D3SSubjectData/Sub2/Happy/1473.jpg,eye,d3s_sub2,labeled open but eye closed (blink / EAR<0.12),closed,0.119,0.155
+raw/d3s/D3SSubjectData/Sub2/Happy/1479.jpg,eye,d3s_sub2,labeled open but eye closed (blink / EAR<0.12),closed,0.109,0.181
+raw/d3s/D3SSubjectData/Sub2/Happy/1482.jpg,eye,d3s_sub2,labeled open but eye closed (blink / EAR<0.12),closed,0.077,0.174
+raw/d3s/D3SSubjectData/Sub2/Happy/1483.jpg,eye,d3s_sub2,labeled open but eye closed (blink / EAR<0.12),closed,0.019,0.178
+raw/d3s/D3SSubjectData/Sub2/Happy/1484.jpg,eye,d3s_sub2,labeled open but eye closed (blink / EAR<0.12),closed,0.022,0.162
+raw/d3s/D3SSubjectData/Sub2/Happy/1485.jpg,eye,d3s_sub2,labeled open but eye closed (blink / EAR<0.12),closed,0.019,0.162
+raw/d3s/D3SSubjectData/Sub2/Happy/1486.jpg,eye,d3s_sub2,labeled open but eye closed (blink / EAR<0.12),closed,0.053,0.148
+raw/d3s/D3SSubjectData/Sub2/Neutral/991.jpg,eye,d3s_sub2,labeled open but eye closed (blink / EAR<0.12),closed,0.107,0.005
+raw/d3s/D3SSubjectData/Sub3/Happy/3576.jpg,eye,d3s_sub3,labeled open but eye closed (blink / EAR<0.12),closed,0.07,0.023
+raw/d3s/D3SSubjectData/Sub3/Happy/3577.jpg,eye,d3s_sub3,labeled open but eye closed (blink / EAR<0.12),closed,0.057,0.053
+raw/d3s/D3SSubjectData/Sub3/Neutral/2845.jpg,eye,d3s_sub3,labeled open but eye closed (blink / EAR<0.12),closed,0.04,0.014
+raw/d3s/D3SSubjectData/Sub3/Neutral/2856.jpg,eye,d3s_sub3,labeled open but eye closed (blink / EAR<0.12),closed,0.035,0.151
+raw/d3s/D3SSubjectData/Sub3/Neutral/2857.jpg,eye,d3s_sub3,labeled open but eye closed (blink / EAR<0.12),closed,0.088,0.124
+raw/d3s/D3SSubjectData/Sub3/Happy/3543.jpg,eye,d3s_sub3,labeled open but half-closed (sub3 looking down),drop,0.196,0.007
+raw/d3s/D3SSubjectData/Sub3/Happy/3544.jpg,eye,d3s_sub3,labeled open but half-closed (sub3 looking down),drop,0.194,0.007
+raw/d3s/D3SSubjectData/Sub3/Happy/3545.jpg,eye,d3s_sub3,labeled open but half-closed (sub3 looking down),drop,0.219,0.006
+raw/d3s/D3SSubjectData/Sub3/Happy/3546.jpg,eye,d3s_sub3,labeled open but half-closed (sub3 looking down),drop,0.226,0.008
+raw/d3s/D3SSubjectData/Sub3/Happy/3547.jpg,eye,d3s_sub3,labeled open but half-closed (sub3 looking down),drop,0.225,0.009
+raw/d3s/D3SSubjectData/Sub3/Happy/3548.jpg,eye,d3s_sub3,labeled open but half-closed (sub3 looking down),drop,0.229,0.011
+raw/d3s/D3SSubjectData/Sub3/Happy/3549.jpg,eye,d3s_sub3,labeled open but half-closed (sub3 looking down),drop,0.216,0.009
+raw/d3s/D3SSubjectData/Sub3/Happy/3550.jpg,eye,d3s_sub3,labeled open but half-closed (sub3 looking down),drop,0.217,0.008
+raw/d3s/D3SSubjectData/Sub3/Happy/3551.jpg,eye,d3s_sub3,labeled open but half-closed (sub3 looking down),drop,0.224,0.007
+raw/d3s/D3SSubjectData/Sub3/Happy/3552.jpg,eye,d3s_sub3,labeled open but half-closed (sub3 looking down),drop,0.218,0.009
+raw/d3s/D3SSubjectData/Sub3/Happy/3553.jpg,eye,d3s_sub3,labeled open but half-closed (sub3 looking down),drop,0.22,0.006
+raw/d3s/D3SSubjectData/Sub3/Happy/3554.jpg,eye,d3s_sub3,labeled open but half-closed (sub3 looking down),drop,0.223,0.006
+raw/d3s/D3SSubjectData/Sub3/Happy/3555.jpg,eye,d3s_sub3,labeled open but half-closed (sub3 looking down),drop,0.23,0.008
+raw/d3s/D3SSubjectData/Sub3/Happy/3556.jpg,eye,d3s_sub3,labeled open but half-closed (sub3 looking down),drop,0.23,0.008
+raw/d3s/D3SSubjectData/Sub3/Happy/3557.jpg,eye,d3s_sub3,labeled open but half-closed (sub3 looking down),drop,0.253,0.009
+raw/d3s/D3SSubjectData/Sub3/Happy/3558.jpg,eye,d3s_sub3,labeled open but half-closed (sub3 looking down),drop,0.242,0.008
+raw/d3s/D3SSubjectData/Sub3/Happy/3559.jpg,eye,d3s_sub3,labeled open but half-closed (sub3 looking down),drop,0.244,0.008
+raw/d3s/D3SSubjectData/Sub3/Happy/3560.jpg,eye,d3s_sub3,labeled open but half-closed (sub3 looking down),drop,0.252,0.01
+raw/d3s/D3SSubjectData/Sub3/Happy/3561.jpg,eye,d3s_sub3,labeled open but half-closed (sub3 looking down),drop,0.252,0.01
+raw/d3s/D3SSubjectData/Sub3/Happy/3562.jpg,eye,d3s_sub3,labeled open but half-closed (sub3 looking down),drop,0.252,0.01
+raw/d3s/D3SSubjectData/Sub3/Happy/3563.jpg,eye,d3s_sub3,labeled open but half-closed (sub3 looking down),drop,0.232,0.01
+raw/d3s/D3SSubjectData/Sub3/Happy/3564.jpg,eye,d3s_sub3,labeled open but half-closed (sub3 looking down),drop,0.235,0.007
+raw/d3s/D3SSubjectData/Sub3/Happy/3565.jpg,eye,d3s_sub3,labeled open but half-closed (sub3 looking down),drop,0.244,0.01
+raw/d3s/D3SSubjectData/Sub3/Happy/3566.jpg,eye,d3s_sub3,labeled open but half-closed (sub3 looking down),drop,0.242,0.011
+raw/d3s/D3SSubjectData/Sub3/Happy/3567.jpg,eye,d3s_sub3,labeled open but half-closed (sub3 looking down),drop,0.226,0.008
+raw/d3s/D3SSubjectData/Sub3/Happy/3568.jpg,eye,d3s_sub3,labeled open but half-closed (sub3 looking down),drop,0.228,0.011
+raw/d3s/D3SSubjectData/Sub3/Happy/3569.jpg,eye,d3s_sub3,labeled open but half-closed (sub3 looking down),drop,0.221,0.009
+raw/d3s/D3SSubjectData/Sub3/Happy/3570.jpg,eye,d3s_sub3,labeled open but half-closed (sub3 looking down),drop,0.211,0.008
+raw/d3s/D3SSubjectData/Sub3/Happy/3571.jpg,eye,d3s_sub3,labeled open but half-closed (sub3 looking down),drop,0.206,0.009
+raw/d3s/D3SSubjectData/Sub3/Happy/3572.jpg,eye,d3s_sub3,labeled open but half-closed (sub3 looking down),drop,0.179,0.01
+raw/d3s/D3SSubjectData/Sub3/Happy/3573.jpg,eye,d3s_sub3,labeled open but half-closed (sub3 looking down),drop,0.183,0.012
+raw/d3s/D3SSubjectData/Sub3/Happy/3574.jpg,eye,d3s_sub3,labeled open but half-closed (sub3 looking down),drop,0.156,0.012
+raw/d3s/D3SSubjectData/Sub3/Happy/3575.jpg,eye,d3s_sub3,labeled open but half-closed (sub3 looking down),drop,0.142,0.011
+raw/d3s/D3SSubjectData/Sub1/Eyeclose/176.jpg,eye,d3s_sub1,labeled closed but lid partly open (transition),drop,0.103,0.007
+raw/d3s/D3SSubjectData/Sub1/Eyeclose/179.jpg,eye,d3s_sub1,labeled closed but lid partly open (transition),drop,0.095,0.008
+raw/d3s/D3SSubjectData/Sub1/Eyeclose/181.jpg,eye,d3s_sub1,labeled closed but lid partly open (transition),drop,0.099,0.007
+raw/d3s/D3SSubjectData/Sub1/Eyeclose/301.jpg,eye,d3s_sub1,labeled closed but lid partly open (transition),drop,0.114,0.003
+raw/d3s/D3SSubjectData/Sub1/Eyeclose/303.jpg,eye,d3s_sub1,labeled closed but lid partly open (transition),drop,0.09,0.005
+raw/d3s/D3SSubjectData/Sub1/Eyeclose/362.jpg,eye,d3s_sub1,labeled closed but lid partly open (transition),drop,0.101,0.009
+raw/d3s/D3SSubjectData/Sub1/Eyeclose/363.jpg,eye,d3s_sub1,labeled closed but lid partly open (transition),drop,0.127,0.011
+raw/d3s/D3SSubjectData/Sub1/Eyeclose/364.jpg,eye,d3s_sub1,labeled closed but lid partly open (transition),drop,0.172,0.009
+raw/d3s/D3SSubjectData/Sub2/Eyeclose/1077.jpg,eye,d3s_sub2,labeled closed but lid partly open (transition),drop,0.112,0.005
+raw/d3s/D3SSubjectData/Sub2/Eyeclose/1590.jpg,eye,d3s_sub2,labeled closed but lid partly open (transition),drop,0.138,0.005
+raw/d3s/D3SSubjectData/Sub2/Eyeclose/1591.jpg,eye,d3s_sub2,labeled closed but lid partly open (transition),drop,0.093,0.006
+raw/d3s/D3SSubjectData/Sub3/Eyeclose/3423.jpg,eye,d3s_sub3,labeled closed but lid partly open (transition),drop,0.09,0.004
+raw/d3s/D3SSubjectData/Sub3/Eyeclose/3457.jpg,eye,d3s_sub3,labeled closed but lid partly open (transition),drop,0.091,0.003
+raw/d3s/D3SSubjectData/Sub3/Eyeclose/3460.jpg,eye,d3s_sub3,labeled closed but lid partly open (transition),drop,0.114,0.005
+raw/d3s/D3SSubjectData/Sub3/Eyeclose/3461.jpg,eye,d3s_sub3,labeled closed but lid partly open (transition),drop,0.104,0.003
+raw/d3s/D3SSubjectData/Sub3/Eyeclose/3462.jpg,eye,d3s_sub3,labeled closed but lid partly open (transition),drop,0.114,0.002
+raw/d3s/D3SSubjectData/Sub3/Eyeclose/3463.jpg,eye,d3s_sub3,labeled closed but lid partly open (transition),drop,0.113,0.003
+raw/d3s/D3SSubjectData/Sub3/Eyeclose/3464.jpg,eye,d3s_sub3,labeled closed but lid partly open (transition),drop,0.134,0.004
+raw/d3s/D3SSubjectData/Sub3/Eyeclose/3465.jpg,eye,d3s_sub3,labeled closed but lid partly open (transition),drop,0.138,0.003
+raw/d3s/D3SSubjectData/Sub3/Eyeclose/3466.jpg,eye,d3s_sub3,labeled closed but lid partly open (transition),drop,0.152,0.001
+raw/d3s/D3SSubjectData/Sub3/Eyeclose/3467.jpg,eye,d3s_sub3,labeled closed but lid partly open (transition),drop,0.131,0.005
+raw/d3s/D3SSubjectData/Sub3/Eyeclose/3468.jpg,eye,d3s_sub3,labeled closed but lid partly open (transition),drop,0.135,0.006
+raw/d3s/D3SSubjectData/Sub3/Eyeclose/3469.jpg,eye,d3s_sub3,labeled closed but lid partly open (transition),drop,0.149,0.007
+raw/d3s/D3SSubjectData/Sub3/Eyeclose/3470.jpg,eye,d3s_sub3,labeled closed but lid partly open (transition),drop,0.154,0.004
+raw/d3s/D3SSubjectData/Sub3/Eyeclose/3471.jpg,eye,d3s_sub3,labeled closed but lid partly open (transition),drop,0.146,0.007
+raw/d3s/D3SSubjectData/Sub3/Eyeclose/3472.jpg,eye,d3s_sub3,labeled closed but lid partly open (transition),drop,0.161,0.005
+raw/d3s/D3SSubjectData/Sub3/Eyeclose/3473.jpg,eye,d3s_sub3,labeled closed but lid partly open (transition),drop,0.165,0.005
+raw/d3s/D3SSubjectData/Sub3/Eyeclose/3474.jpg,eye,d3s_sub3,labeled closed but lid partly open (transition),drop,0.155,0.005
+raw/d3s/D3SSubjectData/Sub3/Eyeclose/3475.jpg,eye,d3s_sub3,labeled closed but lid partly open (transition),drop,0.159,0.005
+raw/d3s/D3SSubjectData/Sub3/Eyeclose/3476.jpg,eye,d3s_sub3,labeled closed but lid partly open (transition),drop,0.168,0.004
+raw/d3s/D3SSubjectData/Sub3/Eyeclose/3477.jpg,eye,d3s_sub3,labeled closed but lid partly open (transition),drop,0.16,0.003
+raw/d3s/D3SSubjectData/Sub3/Eyeclose/3478.jpg,eye,d3s_sub3,labeled closed but lid partly open (transition),drop,0.165,0.004
+raw/d3s/D3SSubjectData/Sub3/Eyeclose/3479.jpg,eye,d3s_sub3,labeled closed but lid partly open (transition),drop,0.147,0.004
+raw/d3s/D3SSubjectData/Sub3/Eyeclose/3480.jpg,eye,d3s_sub3,labeled closed but lid partly open (transition),drop,0.11,0.007
+raw/d3s/D3SSubjectData/Sub1/Yawn/446.jpg,mouth,d3s_sub1,labeled yawn but mouth barely open (MAR<0.45),drop,0.245,0.385
+raw/d3s/D3SSubjectData/Sub1/Yawn/447.jpg,mouth,d3s_sub1,labeled yawn but mouth barely open (MAR<0.45),drop,0.26,0.42
+raw/d3s/D3SSubjectData/Sub1/Yawn/448.jpg,mouth,d3s_sub1,labeled yawn but mouth barely open (MAR<0.45),drop,0.252,0.432
+raw/d3s/D3SSubjectData/Sub1/Yawn/449.jpg,mouth,d3s_sub1,labeled yawn but mouth barely open (MAR<0.45),drop,0.259,0.438
+raw/d3s/D3SSubjectData/Sub3/Yawn/3195.jpg,mouth,d3s_sub3,labeled yawn but mouth barely open (MAR<0.45),drop,0.251,0.342
+raw/d3s/D3SSubjectData/Sub3/Yawn/3196.jpg,mouth,d3s_sub3,labeled yawn but mouth barely open (MAR<0.45),drop,0.25,0.38
+raw/d3s/D3SSubjectData/Sub3/Yawn/3197.jpg,mouth,d3s_sub3,labeled yawn but mouth barely open (MAR<0.45),drop,0.269,0.437
+raw/d3s/D3SSubjectData/Sub3/Yawn/3718.jpg,mouth,d3s_sub3,labeled yawn but mouth barely open (MAR<0.45),drop,0.184,0.425
+raw/d3s/D3SSubjectData/Sub3/Neutral/2834.jpg,mouth,d3s_sub3,labeled no_yawn but mouth wide open,yawn,0.268,0.303
