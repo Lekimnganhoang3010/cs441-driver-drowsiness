@@ -24,11 +24,12 @@ no glasses / IR / night variation.
 
 ## Next actions
 
-1. **Share data**: zip `data/` → team Drive, put the link in README "Getting the data".
-2. **When B's `scripts/cropper.py` lands**: pull, then
-   `python scripts/build_dataset.py --overwrite && python scripts/dataset_stats.py`, commit `data/index.csv` and `stats/`.
-3. **When B sends spot-check results**: remove or relabel bad frames in the manifest (edit `LABEL_MAP` or add
-   an exclusion list), rebuild, push stats.
-4. **When NTHU-DDD arrives**: frames with `extract_frames.py --is-ir 1 --lighting night` for night clips
+- [x] **Share data**: `data_crops.zip` on the team Drive, link in README "Getting the data".
+- [x] **B's `scripts/cropper.py` landed**: rebuilt with `--overwrite`, 100% detection, stats pushed.
+- [x] **EAR / MAR columns** added to `data/index.csv` for Person C (`scripts/face_metrics.py`).
+
+1. **When B has cleaned the labels**: pull, rerun
+   `python scripts/build_dataset.py --overwrite && python scripts/dataset_stats.py`, push `data/index.csv` and `stats/`.
+2. **When NTHU-DDD arrives**: frames with `extract_frames.py --is-ir 1 --lighting night` for night clips
    (or a small `index_nthu.py` for its per-frame label files), rerun `make_splits.py` (D3S people keep their
    split), rebuild with `--grayscale`, update stats.
