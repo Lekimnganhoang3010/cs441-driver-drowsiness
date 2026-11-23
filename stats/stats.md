@@ -82,6 +82,21 @@ Unit: saved crop images
 - No glasses variation -> glasses robustness can't be measured on this data
 - Single modality (all RGB or all IR)
 
+## EAR / MAR by class (per frame)
+
+EAR for eye frames, MAR for mouth frames. A good threshold sits between the classes' ranges.
+
+|                               | metric   |   frames |   mean |   p10 |   median |   p90 |
+|:------------------------------|:---------|---------:|-------:|------:|---------:|------:|
+| ('eye', 'train', 'closed')    | EAR      |      473 |  0.033 | 0.016 |    0.028 | 0.051 |
+| ('eye', 'train', 'open')      | EAR      |      409 |  0.204 | 0.12  |    0.223 | 0.253 |
+| ('eye', 'val', 'closed')      | EAR      |      145 |  0.052 | 0.021 |    0.034 | 0.133 |
+| ('eye', 'val', 'open')        | EAR      |      123 |  0.246 | 0.19  |    0.254 | 0.292 |
+| ('mouth', 'train', 'no_yawn') | MAR      |      409 |  0.033 | 0.003 |    0.007 | 0.153 |
+| ('mouth', 'train', 'yawn')    | MAR      |      109 |  0.789 | 0.516 |    0.805 | 1.009 |
+| ('mouth', 'val', 'no_yawn')   | MAR      |      123 |  0.047 | 0.003 |    0.009 | 0.194 |
+| ('mouth', 'val', 'yawn')      | MAR      |       60 |  0.677 | 0.494 |    0.73  | 0.803 |
+
 ## Face detection rate
 
 | person_id   |   frames |   failures |   detection_rate_% |
