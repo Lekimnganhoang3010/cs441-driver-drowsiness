@@ -74,7 +74,7 @@ pip install -r requirements.txt     # mediapipe pinned to 0.10.21 (legacy mp.sol
 Images are too big for git, so they're shared on Google Drive. Pick **one** option:
 
 **Option 1 — download the ready-made crops (easiest, for training / Phase 2)**
-1. Download `data_crops.zip` (153 MB) from the team Drive: *(https://drive.google.com/file/d/1ui2ieJo0GFdA0aDaYb5pz0D-ujreusKB/view?usp=sharing)*
+1. Download `data_crops.zip` (157 MB, built with Person B's cropper, includes EAR/MAR in `data/index.csv`) from the team Drive: *(https://drive.google.com/file/d/1ui2ieJo0GFdA0aDaYb5pz0D-ujreusKB/view?usp=sharing)*
 2. Move it into your cloned repo folder (the one with `README.md`) and unzip it there:
    ```bash
    cd cs441-driver-drowsiness
