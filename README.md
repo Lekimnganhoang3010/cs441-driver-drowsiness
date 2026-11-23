@@ -37,11 +37,12 @@ NTHU-DDD access is pending, so the pipeline is built and tested on **D3S**
 │   ├── make_splits.py          splits.csv, by PERSON; existing people never move
 │   ├── build_dataset.py        manifest + splits + crop_face() -> data/{eye,mouth}/...
 │   ├── cropper_placeholder.py  temporary crop_face() until Person B adds scripts/cropper.py
+│   ├── face_metrics.py         shared EAR / MAR formulas
 │   ├── dataset_stats.py        counts per class/person/condition + flags -> stats/stats.md
 │   └── manifest_utils.py
 ├── frames/manifest.csv         one row per labeled full frame (all sources)
 ├── splits.csv                  person_id, subset
-├── data/index.csv              one row per crop (path, class, person, condition)
+├── data/index.csv              one row per crop (path, class, person, condition, frame EAR/MAR)
 ├── stats/                      stats.md, crop_failures.csv, sample sheets
 ├── raw/        (not in git)    original downloads
 └── data/eye|mouth/ (not in git) crop images

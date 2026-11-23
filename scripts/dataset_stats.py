@@ -67,6 +67,17 @@ def main():
     if DATA_INDEX.exists():
         idx = pd.read_csv(DATA_INDEX, dtype=str, keep_default_na=False)
         report.append(section(idx, "Crops (data/, after cropping)", "saved crop images"))
+        if {"ear", "mar"} <= set(idx.columns):
+            # one row per (frame, part): L/R eye crops share the frame's value
+            f = idx.drop_duplicates(["frame_path", "part"]).copy()
+            f["value"] = pd.to_numeric(f.ear.where(f.part == "eye", f.mar), errors="coerce")
+            g = f.groupby(["part", "subset", "cls"]).value
+            tab = pd.DataFrame({"metric": g.size().index.get_level_values(0).map({"eye": "EAR", "mouth": "MAR"}),
+                                "frames": g.size(), "mean": g.mean(), "p10": g.quantile(.1),
+                                "median": g.median(), "p90": g.quantile(.9)}).round(3)
+            report.append("## EAR / MAR by class (per frame)\n\n"
+                          "EAR for eye frames, MAR for mouth frames. A good threshold sits between the "
+                          "classes' ranges.\n\n" + tab.to_markdown() + "\n")
         fail = STATS / "crop_failures.csv"
         if fail.exists():
             f = pd.read_csv(fail)

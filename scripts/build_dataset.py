@@ -4,12 +4,18 @@
     data/mouth/{train,val}/{yawn,no_yawn}/<person>_<frame>.png
 
 Also writes data/index.csv (one row per crop) and stats/crop_failures.csv (frames with no face).
+index.csv includes `ear` and `mar`: EAR / MAR of the FULL frame the crop came from, computed from the
+same MediaPipe landmarks used for cropping (see scripts/face_metrics.py). Every crop of a frame
+(eye L, eye R, mouth) carries the same frame-level values.
 
 Usage:
     python scripts/build_dataset.py                  # RGB crops (default)
     python scripts/build_dataset.py --grayscale      # gray -> 3 channels (matches IR footage)
     python scripts/build_dataset.py --limit 50       # quick test
-    python scripts/build_dataset.py --overwrite      # redo crops that already exist (needed when switching --grayscale on/off)
+    python scripts/build_dataset.py --overwrite      # rewrite crop images (needed when the cropper changes
+                                                     # or when switching --grayscale on/off)
+Landmarks (and EAR/MAR) are recomputed for every frame on every run; without --overwrite only the
+missing crop images are written.
 """
 import argparse
 
@@ -17,6 +23,7 @@ import cv2
 import pandas as pd
 
 from config import DATA, DATA_INDEX, ROOT, SPLITS_CSV, STATS
+from face_metrics import ear as compute_ear, mar as compute_mar
 from manifest_utils import load_manifest
 
 try:
@@ -59,33 +66,32 @@ def main():
             targets.append(("mouth", r.mouth_label, [f"{name}.png"]))
         paths = [DATA / part / subset / cls / fn for part, cls, fns in targets for fn in fns]
 
-        if not args.overwrite and all(p.exists() for p in paths):
-            out = None  # already done
-        else:
-            frame = cv2.imread(str(ROOT / r.frame_path))
-            if frame is None:
-                failures.append(dict(frame_path=r.frame_path, person_id=r.person_id, reason="unreadable"))
-                continue
-            out = crop_face(frame)
-            if out is None:
-                failures.append(dict(frame_path=r.frame_path, person_id=r.person_id, reason="no_face"))
-                continue
-        eyes, mouth = (out[0], out[1]) if out else (None, None)
+        frame = cv2.imread(str(ROOT / r.frame_path))
+        if frame is None:
+            failures.append(dict(frame_path=r.frame_path, person_id=r.person_id, reason="unreadable"))
+            continue
+        out = crop_face(frame)
+        if out is None:
+            failures.append(dict(frame_path=r.frame_path, person_id=r.person_id, reason="no_face"))
+            continue
+        eyes, mouth, lm = out
+        ear_v, mar_v = round(compute_ear(lm), 4), round(compute_mar(lm), 4)
+        write = args.overwrite or not all(p.exists() for p in paths)
 
         for part, cls, fns in targets:
             crops = eyes if part == "eye" else [mouth]
             for k, fn in enumerate(fns):
                 p = DATA / part / subset / cls / fn
-                if out is not None:
+                if write:
                     img = to_gray3(crops[k]) if args.grayscale else crops[k]
                     p.parent.mkdir(parents=True, exist_ok=True)
                     cv2.imwrite(str(p), img)
                 index.append(dict(
-                    path=str(p.relative_to(ROOT)), part=part, subset=subset, cls=cls,
+                    path=str(p.relative_to(ROOT)), frame_path=r.frame_path, part=part, subset=subset, cls=cls,
                     person_id=r.person_id, source=r.source, frame_idx=r.frame_idx,
                     raw_label=r.raw_label, label_level=r.label_level,
                     is_ir=r.is_ir, glasses=r.glasses, lighting=r.lighting,
-                    grayscale=int(args.grayscale)))
+                    grayscale=int(args.grayscale), ear=ear_v, mar=mar_v))
         if i % 100 == 0:
             print(f"  {i}/{len(man)} frames  ({len(failures)} failures)")
 
