@@ -16,7 +16,7 @@
 ```
 A: splits.csv  ──────────────►  C: validation metrics        (READY)
 B: cropper.py  ──────────────►  A: rebuild crops with --overwrite
-B: cleaned labels / spot-check ► A: drop or relabel bad frames, rebuild stats
+B: cleaned labels ────────────►  A: rebuild crops + stats
 NTHU-DDD access ─────────────►  A: index + split · B: IR detection rate · C: night metrics
 ```
 
@@ -25,7 +25,7 @@ NTHU-DDD access ─────────────►  A: index + split · 
 1. **Now** — B writes `scripts/cropper.py` (can start from `cropper_placeholder.py`); C implements EAR/MAR on
    D3S using `splits.csv`.
 2. **When B's cropper is in** — A reruns `build_dataset.py --overwrite` + `dataset_stats.py`, pushes new stats.
-3. **B's spot-check** — B reports bad labels (list of frame paths); A removes/relabels them and rebuilds.
+3. **B's label cleaning** — B spot-checks, fixes (relabels/drops) the bad labels and tells A; A rebuilds crops + stats.
 4. **C's results** — tuned thresholds + metrics + failure cases go into `results/baseline.md`.
 5. **When NTHU-DDD arrives** — A adds it (frame extraction 1-in-5 + split by person), B reports IR detection
    rate, C reruns metrics by condition.

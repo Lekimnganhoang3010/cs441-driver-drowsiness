@@ -34,10 +34,11 @@
      - `d3s_sub3` **open** eyes: she often looks down, many "open" crops look half-closed
      - **yawn** frames at the start/end of each yawn: mouth only slightly open
      - **Happy** (smiling) frames labeled `no_yawn`: fine, but check none show an open mouth
-   - [ ] Send A a CSV of bad frames: `frame_path, problem, suggested_label` (A applies it and rebuilds)
+   - [ ] Apply the fixes yourself (relabel or drop the bad frames, e.g. in `frames/manifest.csv`), push,
+         then tell A, who rebuilds the crops and stats
 4. **For NTHU-DDD later** (video-level labels): use MAR to keep only frames where the mouth is actually open
    in yawning clips, then spot-check 100 frames; same idea for eye labels if only video-level.
 
 ## Deliverables
 
-`crop_face()` in `scripts/cropper.py` · per-source detection-rate table · spot-check error rate + bad-frame CSV
+`crop_face()` in `scripts/cropper.py` · per-source detection-rate table · spot-check error rate + cleaned labels
