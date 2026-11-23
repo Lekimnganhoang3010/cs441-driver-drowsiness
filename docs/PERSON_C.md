@@ -2,6 +2,18 @@
 
 ## What you need to know first
 
+- **EAR / MAR are precomputed in `data/index.csv`** (columns `ear`, `mar`), one value per full-face frame,
+  from the same MediaPipe landmarks used for cropping (B's `cropper.py`). Formulas: `scripts/face_metrics.py`
+  (EAR = mean of both eyes, six landmarks each; MAR = inner-lip gap `13–14` / mouth-corner width `78–308`).
+  The L, R and mouth crops of one frame all carry that frame's values, so deduplicate first:
+  ```python
+  idx = pd.read_csv("data/index.csv")
+  eye   = idx[idx.part == "eye"].drop_duplicates("frame_path")     # use ear,  cls in {closed, open}
+  mouth = idx[idx.part == "mouth"].drop_duplicates("frame_path")   # use mar,  cls in {yawn, no_yawn}
+  ```
+  Per-class summaries are in `stats/stats.md` → "EAR / MAR by class". For a live demo, import
+  `ear()` / `mar()` from `scripts/face_metrics.py` so the numbers match.
+
 - **`splits.csv` is ready.** Train: `d3s_sub1`, `d3s_sub2` · Val: `d3s_sub3`. Check no person appears in
   both before computing metrics (`dataset_stats.py` prints "Split check").
 - **EAR/MAR runs on full frames**, not crops. Use `frames/manifest.csv` joined with `splits.csv`:
