@@ -2,8 +2,10 @@ opencv-python
 numpy
 pandas
 tabulate            # for pandas .to_markdown() in dataset_stats.py
-mediapipe>=0.10.21  # cropper.py uses the Tasks API (FaceLandmarker) + model/face_landmarker.task
+# cropper.py uses the Tasks API (FaceLandmarker) + model/face_landmarker.task
 # training (Phase 2):
 torch
 torchvision
 scikit-learn
+
+mediapipe==0.10.14
