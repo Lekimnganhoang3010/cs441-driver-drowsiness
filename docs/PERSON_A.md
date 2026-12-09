@@ -28,6 +28,9 @@ no glasses / IR / night variation.
 - [x] **B's `scripts/cropper.py` landed**: rebuilt with `--overwrite`, 100% detection, stats pushed.
 - [x] **EAR / MAR columns** added to `data/index.csv` for Person C (`scripts/face_metrics.py`).
 
+- [x] **DMD added** (Dec 9): `index_dmd.py`, 13 people, new `splits.csv` (val: d3s_sub3, dmd_gF_23,
+      dmd_gE_29, dmd_gB_9), 51,665 crops, 99.7–100% detection. B's zip lives in `raw/_zips/dmd_Frames.zip`.
+
 1. **When B has cleaned the labels**: pull, rerun
    `python scripts/build_dataset.py --overwrite && python scripts/dataset_stats.py`, push `data/index.csv` and `stats/`.
 2. **When NTHU-DDD arrives**: frames with `extract_frames.py --is-ir 1 --lighting night` for night clips

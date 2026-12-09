@@ -12,18 +12,21 @@ Pipeline: MediaPipe Face Mesh → eye & mouth crops → MobileNetV3 per-frame cl
 - [docs/PERSON_C.md](docs/PERSON_C.md) — EAR/MAR baseline: **read before computing metrics**
 - [stats/stats.md](stats/stats.md) — current counts, imbalance flags, face-detection rate
 
-## Current status (Phase 1, D3S stand-in data)
+## Current status (DMD + D3S)
 
-NTHU-DDD access is pending, so the pipeline is built and tested on **D3S**
-([bindujiit/Driver-Drowsiness-Dataset-D3S-](https://github.com/bindujiit/Driver-Drowsiness-Dataset-D3S-)).
+NTHU-DDD never answered, so the team switched to **DMD** (Vicomtech driver monitoring dataset), annotated
+into frames by Person B. D3S is kept (no person overlaps between the two — checked visually).
 
 | | |
 |---|---|
-| People | 3 (`d3s_sub1`, `d3s_sub2` → train; `d3s_sub3` → val) |
-| Labeled frames | 1,319 (frame-level labels) |
-| Crops | 3,001 (eye: 2,300 · mouth: 701), 224×224 |
-| Face detection | 100% (placeholder cropper) |
-| Conditions | daytime RGB only, no glasses, no IR |
+| People | 16 = 13 DMD + 3 D3S. **Val:** `d3s_sub3`, `dmd_gF_23`, `dmd_gE_29`, `dmd_gB_9` · **train:** the other 12 |
+| Frames used | 19,823 (DMD: every 5th frame, every 2nd yawn frame, of B's 88,055) |
+| Crops | 51,665 (eye 36,356 · mouth 15,309), 224×224, B's cropper |
+| Face detection | 99.7–100% per person (9 failures, `stats/crop_failures.csv`) |
+| Conditions | daytime RGB; glasses: `dmd_gA_1`, `dmd_gZ_36` (train), `dmd_gE_29` (val) |
+| Imbalance | yawn ≈ 1 : 10 no_yawn in train → use class weights |
+
+![DMD crop samples](stats/crop_samples_dmd.jpg)
 
 ![crop samples](stats/crop_samples.jpg)
 
@@ -33,6 +36,7 @@ NTHU-DDD access is pending, so the pipeline is built and tested on **D3S**
 ├── scripts/
 │   ├── config.py               shared paths, crop size, label names
 │   ├── index_d3s.py            D3S labeled frames  -> frames/manifest.csv
+│   ├── index_dmd.py            DMD frames (B's zip) -> frames/manifest.csv
 │   ├── extract_frames.py       any video, 1-in-N frames -> frames/ + manifest (NTHU, YawDD)
 │   ├── make_splits.py          splits.csv, by PERSON; existing people never move
 │   ├── build_dataset.py        manifest + splits + crop_face() -> data/{eye,mouth}/...
@@ -74,7 +78,7 @@ pip install -r requirements.txt     # mediapipe pinned to 0.10.21 (legacy mp.sol
 Images are too big for git, so they're shared on Google Drive. Pick **one** option:
 
 **Option 1 — download the ready-made crops (easiest, for training / Phase 2)**
-1. Download `data_crops.zip` (157 MB, built with Person B's cropper, includes EAR/MAR in `data/index.csv`) from the team Drive: *(https://drive.google.com/file/d/1ui2ieJo0GFdA0aDaYb5pz0D-ujreusKB/view?usp=sharing)*
+1. Download `data_crops.zip` (≈2.5 GB, DMD + D3S crops, includes EAR/MAR in `data/index.csv`) from the team Drive: *(https://drive.google.com/file/d/1ui2ieJo0GFdA0aDaYb5pz0D-ujreusKB/view?usp=sharing)*
 2. Move it into your cloned repo folder (the one with `README.md`) and unzip it there:
    ```bash
    cd cs441-driver-drowsiness
