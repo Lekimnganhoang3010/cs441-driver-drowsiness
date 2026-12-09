@@ -13,11 +13,6 @@ Phase 2 roles: A = eye classifier, B = mouth classifier, C = evaluation & compar
 - [docs/PERSON_C.md](docs/PERSON_C.md) — EAR/MAR baseline: **read before computing metrics**
 - [stats/stats.md](stats/stats.md) — current counts, imbalance flags, face-detection rate
 
-**Shared data files — pull, don't regenerate.** `frames/manifest.csv`, `splits.csv`, `data/index.csv` and
-`stats/` are produced by Person A's scripts. Don't run the data scripts (`index_*.py`, `make_splits.py`,
-`build_dataset.py`) or commit these files yourself, or your next `git pull` will conflict. If a pull fails
-on one of them: `git restore <file>` then `git pull`.
-
 ## Current status (DMD + D3S)
 
 NTHU-DDD never answered, so the team switched to **DMD** (Vicomtech driver monitoring dataset), annotated
