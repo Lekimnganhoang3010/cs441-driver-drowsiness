@@ -2,3 +2,16 @@ person_id,subset
 d3s_sub1,train
 d3s_sub2,train
 d3s_sub3,val
+dmd_gA_1,train
+dmd_gA_5,train
+dmd_gB_10,train
+dmd_gB_6,train
+dmd_gB_7,train
+dmd_gB_9,val
+dmd_gC_13,train
+dmd_gC_14,train
+dmd_gE_29,val
+dmd_gF_23,val
+dmd_gZ_33,train
+dmd_gZ_36,train
+dmd_gZ_37,train

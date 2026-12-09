@@ -1,7 +1,7 @@
 """Crop every manifest frame and save into the agreed folder layout:
 
-    data/eye/{train,val}/{closed,open}/<person>_<frame>_{L,R}.png
-    data/mouth/{train,val}/{yawn,no_yawn}/<person>_<frame>.png
+    data/eye/{train,val}/{closed,open}/<person>[_<video>]_<frame>_{L,R}.png
+    data/mouth/{train,val}/{yawn,no_yawn}/<person>[_<video>]_<frame>.png
 
 Also writes data/index.csv (one row per crop) and stats/crop_failures.csv (frames with no face).
 index.csv includes `ear` and `mar`: EAR / MAR of the FULL frame the crop came from, computed from the
@@ -58,7 +58,8 @@ def main():
     index, failures = [], []
     for i, r in enumerate(man.itertuples(index=False), 1):
         subset = splits[r.person_id]
-        name = f"{r.person_id}_{int(r.frame_idx):06d}"
+        vid = f"_{r.video}" if getattr(r, "video", "") else ""
+        name = f"{r.person_id}{vid}_{int(r.frame_idx):06d}"
         targets = []  # (part, cls, filename-suffix-list)
         if r.eye_label:
             targets.append(("eye", r.eye_label, [f"{name}_L.png", f"{name}_R.png"]))
@@ -88,7 +89,7 @@ def main():
                     cv2.imwrite(str(p), img)
                 index.append(dict(
                     path=str(p.relative_to(ROOT)), frame_path=r.frame_path, part=part, subset=subset, cls=cls,
-                    person_id=r.person_id, source=r.source, frame_idx=r.frame_idx,
+                    person_id=r.person_id, source=r.source, video=r.video, frame_idx=r.frame_idx,
                     raw_label=r.raw_label, label_level=r.label_level,
                     is_ir=r.is_ir, glasses=r.glasses, lighting=r.lighting,
                     grayscale=int(args.grayscale), ear=ear_v, mar=mar_v))

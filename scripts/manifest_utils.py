@@ -6,7 +6,11 @@ from config import MANIFEST, MANIFEST_COLS
 
 def load_manifest() -> pd.DataFrame:
     if MANIFEST.exists():
-        return pd.read_csv(MANIFEST, dtype=str, keep_default_na=False)
+        df = pd.read_csv(MANIFEST, dtype=str, keep_default_na=False)
+        for c in MANIFEST_COLS:           # older manifests may lack newer columns (e.g. video)
+            if c not in df.columns:
+                df[c] = ""
+        return df[MANIFEST_COLS]
     return pd.DataFrame(columns=MANIFEST_COLS)
 
 
