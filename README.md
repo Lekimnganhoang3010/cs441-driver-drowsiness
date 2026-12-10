@@ -66,6 +66,7 @@ into frames by Person B. D3S is kept (no person overlaps between the two — che
 | Person IDs | prefixed by source: `d3s_sub1`, `dmd_gA_1` (a DMD subject's v1 and v2 videos share one ID) |
 | Joining files | `data/index.csv` has `frame_path`; use it to join crops, predictions and EAR/MAR per frame |
 | Model | MobileNetV3 (ImageNet weights); folders load with `torchvision.datasets.ImageFolder` |
+| Prediction score | **higher score = more likely positive** (eye `closed`, mouth `yawn`) for every method. Models: probability of the positive class. EAR baseline: `1 − EAR` (raw EAR is LOW when closed). MAR: used as is (already high when yawning) |
 
 ## Setup
 
