@@ -16,3 +16,6 @@ __pycache__/
 .ipynb_checkpoints/
 .DS_Store
 .venv/
+
+# Phase 2: cached CNN features (large, re-creatable)
+features/
