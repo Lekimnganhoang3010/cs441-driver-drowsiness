@@ -19,3 +19,4 @@ __pycache__/
 
 # Phase 2: cached CNN features (large, re-creatable)
 features/
+checkpoints/
