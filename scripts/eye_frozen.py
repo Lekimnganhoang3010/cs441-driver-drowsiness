@@ -43,10 +43,22 @@ def rel(p):
 
 
 # ---------------------------------------------------------------- step 3: frozen features
-def extract_features(paths, batch_size=64, workers=4):
+class CropDataset:
+    """Loads crop images by path (module-level so DataLoader workers can pickle it on macOS)."""
+    def __init__(self, paths, tf):
+        self.paths, self.tf = paths, tf
+
+    def __len__(self):
+        return len(self.paths)
+
+    def __getitem__(self, i):
+        from PIL import Image
+        return self.tf(Image.open(ROOT / self.paths[i]).convert("RGB"))
+
+
+def extract_features(paths, batch_size=64, workers=0):
     """Return an (N, 960) float32 array of frozen MobileNetV3-Large features, one row per path."""
     import torch
-    from PIL import Image
     from torchvision import models, transforms
 
     device = torch.device("mps" if torch.backends.mps.is_available()
@@ -61,14 +73,8 @@ def extract_features(paths, batch_size=64, workers=4):
         transforms.Normalize(w.transforms().mean, w.transforms().std),
     ])
 
-    class Crops(torch.utils.data.Dataset):
-        def __len__(self):
-            return len(paths)
-
-        def __getitem__(self, i):
-            return tf(Image.open(ROOT / paths[i]).convert("RGB"))
-
-    loader = torch.utils.data.DataLoader(Crops(), batch_size=batch_size, num_workers=workers)
+    loader = torch.utils.data.DataLoader(CropDataset(paths, tf), batch_size=batch_size,
+                                         num_workers=workers)
     out, t0 = [], time.time()
     with torch.no_grad():
         for i, x in enumerate(loader):
@@ -155,7 +161,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--fold", default="main", choices=["main", "dmd2d3s", "d3s2dmd"])
     ap.add_argument("--models", nargs="+", default=["frozen_lr", "frozen_rf"])
-    ap.add_argument("--workers", type=int, default=4, help="image-loading processes (0 if errors)")
+    ap.add_argument("--workers", type=int, default=0, help="extra image-loading processes (0 = simplest)")
     args = ap.parse_args()
 
     idx = pd.read_csv(DATA_INDEX, dtype=str, keep_default_na=False)
