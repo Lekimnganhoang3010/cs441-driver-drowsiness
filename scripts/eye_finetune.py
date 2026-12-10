@@ -3,12 +3,18 @@
     python scripts/eye_finetune.py --smoke          # 1-minute test run on a few hundred crops
     python scripts/eye_finetune.py                  # full run, fold "main"  (~20-40 min on M1)
     python scripts/eye_finetune.py --fold dmd2d3s   # cross-dataset (train DMD, test D3S)
+    python scripts/eye_finetune.py --augment        # step 6: same, with training augmentation
+                                                    #   -> method name "finetune_aug"
+    python scripts/eye_finetune.py --preview-aug    # save stats/eye_aug_examples.jpg and exit
 
 Training (two stages, as in the team plan)
   Stage 1 - head only:   backbone frozen, train the classifier head (new 1-output last layer).
   Stage 2 - fine-tune:   also unfreeze the last --unfreeze blocks of the backbone, smaller learning rate.
-  Raw data: no class weights, no resampling, no augmentation (TA: first pass on raw data; step 6
-  adds augmentation, step 7 rebalancing only if recall is low).
+  Raw data: no class weights, no resampling (TA: first pass on raw data; step 7 rebalancing only
+  if recall is low). Without --augment: no augmentation (step 5).
+  --augment (step 6, TRAINING images only; val/test are never augmented):
+    brightness/contrast jitter, random grayscale (IR-like), Gaussian blur, Gaussian noise,
+    and synthetic glare spots (bright blobs, like light reflecting off eyeglasses).
   Frozen layers keep their BatchNorm statistics fixed (eval mode), so they stay exactly ImageNet.
 
 Model selection: after every epoch the val crops are scored, L/R averaged per frame, and the
@@ -31,6 +37,73 @@ from eye_frozen import POS, fold_masks, quick_check, rel, to_frames
 PRED_DIR = ROOT / "preds"
 CKPT_DIR = ROOT / "checkpoints"
 SEED = 441
+
+
+class GlareSpots:
+    """With probability p, add 1-3 soft bright elliptical blobs (simulated eyeglass reflections)."""
+    def __init__(self, p=0.3):
+        self.p = p
+
+    def __call__(self, img):
+        if random.random() >= self.p:
+            return img
+        from PIL import Image
+        a = np.asarray(img).astype(np.float32)
+        h, w = a.shape[:2]
+        yy, xx = np.mgrid[0:h, 0:w]
+        for _ in range(random.randint(1, 3)):
+            cy, cx = random.uniform(0.15, 0.85) * h, random.uniform(0.1, 0.9) * w
+            sy, sx = random.uniform(0.02, 0.08) * h, random.uniform(0.03, 0.15) * w
+            blob = np.exp(-(((yy - cy) / sy) ** 2 + ((xx - cx) / sx) ** 2) / 2)
+            a += random.uniform(0.5, 1.0) * 255 * blob[..., None]
+        return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8))
+
+
+class AddNoise:
+    """With probability p, add Gaussian pixel noise to a [0,1] tensor."""
+    def __init__(self, p=0.3, std=0.03):
+        self.p, self.std = p, std
+
+    def __call__(self, x):
+        import torch
+        if random.random() >= self.p:
+            return x
+        return (x + torch.randn_like(x) * self.std).clamp(0, 1)
+
+
+def make_transforms(weights, augment):
+    from torchvision import transforms as T
+    norm = T.Normalize(weights.transforms().mean, weights.transforms().std)
+    plain = T.Compose([T.Resize((224, 224)), T.ToTensor(), norm])
+    if not augment:
+        return plain, plain
+    train = T.Compose([
+        T.Resize((224, 224)),
+        T.ColorJitter(brightness=0.4, contrast=0.4),
+        T.RandomGrayscale(p=0.2),
+        T.RandomApply([T.GaussianBlur(kernel_size=7, sigma=(0.1, 2.0))], p=0.3),
+        GlareSpots(p=0.3),
+        T.ToTensor(),
+        AddNoise(p=0.3, std=0.03),
+        norm,
+    ])
+    return train, plain
+
+
+def preview(eye, weights, out_path, n=8, k=4):
+    """Grid: first column original, then k random augmentations, for n random training crops."""
+    from PIL import Image
+    from torchvision import transforms as T
+    train_tf, _ = make_transforms(weights, augment=True)
+    vis = T.Compose(train_tf.transforms[:-1])                  # everything except Normalize
+    rows = []
+    for path in eye[eye.subset == "train"].path.sample(n, random_state=SEED):
+        img = Image.open(ROOT / path).convert("RGB").resize((224, 224))
+        tiles = [np.asarray(img)] + [(vis(img).permute(1, 2, 0).numpy() * 255).astype(np.uint8)
+                                     for _ in range(k)]
+        rows.append(np.hstack(tiles))
+    Image.fromarray(np.vstack(rows)).resize((112 * (k + 1), 112 * n)).save(out_path, quality=85)
+    print(f"saved {rel(out_path)}  (column 1 = original, columns 2-{k + 1} = random augmentations)")
 
 
 class EyeDataset:
@@ -108,11 +181,14 @@ def main():
     ap.add_argument("--lr-ft", type=float, default=1e-4)
     ap.add_argument("--batch", type=int, default=64)
     ap.add_argument("--workers", type=int, default=0)
+    ap.add_argument("--augment", action="store_true", help="step 6: augment training images")
+    ap.add_argument("--preview-aug", action="store_true", help="save augmentation examples and exit")
     ap.add_argument("--smoke", action="store_true", help="tiny quick run to check everything works")
     args = ap.parse_args()
+    if args.augment and args.method == "finetune":
+        args.method = "finetune_aug"
 
     import torch
-    from torchvision import transforms
     set_seed(SEED)
     device = torch.device("mps" if torch.backends.mps.is_available()
                           else "cuda" if torch.cuda.is_available() else "cpu")
@@ -120,6 +196,10 @@ def main():
     idx = pd.read_csv(DATA_INDEX, dtype=str, keep_default_na=False)
     eye = idx[idx.part == "eye"].reset_index(drop=True)
     eye["label"] = (eye.cls == POS).astype(int)
+    if args.preview_aug:
+        from torchvision import models
+        preview(eye, models.MobileNet_V3_Large_Weights.IMAGENET1K_V2, ROOT / "stats" / "eye_aug_examples.jpg")
+        return
     tr, va, te = fold_masks(eye, args.fold)
     train, evalset = eye[tr], eye[va | te].copy()
     evalset["subset"] = np.where(te[va | te], "test", "val")
@@ -132,12 +212,12 @@ def main():
           f"({int(train.label.sum())} closed), eval {len(evalset)} crops")
 
     model, w = build_model(device)
-    tf = transforms.Compose([transforms.Resize((224, 224)), transforms.ToTensor(),
-                             transforms.Normalize(w.transforms().mean, w.transforms().std)])
-    dl = lambda df, shuffle: torch.utils.data.DataLoader(
+    train_tf, eval_tf = make_transforms(w, args.augment)
+    dl = lambda df, tf, shuffle: torch.utils.data.DataLoader(
         EyeDataset(df.path, df.label, tf), batch_size=args.batch, shuffle=shuffle,
         num_workers=args.workers, generator=torch.Generator().manual_seed(SEED) if shuffle else None)
-    train_loader, eval_loader = dl(train, True), dl(evalset, False)
+    train_loader, eval_loader = dl(train, train_tf, True), dl(evalset, eval_tf, False)
+    print(f"augmentation: {'ON (training images only)' if args.augment else 'off'}")
     val_mask = (evalset.subset == "val").values
     loss_fn = torch.nn.BCEWithLogitsLoss()
 
