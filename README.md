@@ -11,6 +11,7 @@ Phase 2 roles: A = eye classifier, B = mouth classifier, C = evaluation & compar
 - [docs/PERSON_A.md](docs/PERSON_A.md) — dataset building (status + what's next)
 - [docs/PERSON_B.md](docs/PERSON_B.md) — MediaPipe cropper & label cleaning
 - [docs/PERSON_C.md](docs/PERSON_C.md) — EAR/MAR baseline: **read before computing metrics**
+- [docs/EYE_RESULTS.md](docs/EYE_RESULTS.md) — Phase 2 eye classifier: final results and notes for Person C
 - [stats/stats.md](stats/stats.md) — current counts, imbalance flags, face-detection rate
 
 ## Current status (DMD + D3S)
@@ -21,11 +22,12 @@ into frames by Person B. D3S is kept (no person overlaps between the two — che
 | | |
 |---|---|
 | People | 16 = 13 DMD + 3 D3S. **Val:** `d3s_sub3`, `dmd_gF_23`, `dmd_gE_29`, `dmd_gB_9` · **train:** the other 12 |
-| Frames used | 19,823 (DMD: every 5th frame, every 2nd yawn frame, of B's 88,055) |
-| Crops | 51,665 (eye 36,356 · mouth 15,309), 224×224, B's cropper |
-| Face detection | 99.7–100% per person (9 failures, `stats/crop_failures.csv`) |
+| Frames used | 21,047 (DMD: every 5th frame and all yawn frames of B's 88,055, after label cleaning) |
+| Crops | 51,791 (eye 35,934 · mouth 15,857), 224×224, B's cropper |
+| Label cleaning | by Person B; EAR/MAR rules on **train** people only, see [stats/new_raw_spotcheck.md](stats/new_raw_spotcheck.md) |
+| Face detection | every frame in the cleaned dataset has a face (frames without one were dropped) |
 | Conditions | daytime RGB; glasses: `dmd_gA_1`, `dmd_gZ_36` (train), `dmd_gE_29` (val) |
-| Imbalance | yawn ≈ 1 : 10 no_yawn in train → use class weights |
+| Imbalance | train: yawn ≈ 1 : 5 no_yawn, closed ≈ 1 : 3 open → class weights only if recall is low (not needed for the eye model) |
 
 ![DMD crop samples](stats/crop_samples_dmd.jpg)
 
@@ -44,10 +46,16 @@ into frames by Person B. D3S is kept (no person overlaps between the two — che
 │   ├── label_spotcheck.py      Person B's label spot-check
 │   ├── face_metrics.py         shared EAR / MAR formulas
 │   ├── dataset_stats.py        counts per class/person/condition + flags -> stats/stats.md
+│   ├── clear_stale_crops.py    moves crops no longer in data/index.csv out of data/
+│   ├── eye_frozen.py           eye: frozen MobileNetV3 features + LR / RF -> preds/
+│   ├── eye_finetune.py         eye: fine-tuned MobileNetV3 (--augment, --rescore) -> preds/
+│   ├── eye_examples.py         sheet of right / wrong eye predictions
+│   ├── mouth_frozen.py         mouth: frozen MobileNetV3 features + LR / RF -> preds/
 │   └── manifest_utils.py
 ├── frames/manifest.csv         one row per labeled full frame (all sources)
 ├── splits.csv                  person_id, subset
 ├── data/index.csv              one row per crop (path, class, person, condition, frame EAR/MAR)
+├── preds/                      per-frame predictions (score = P(positive class)) and training logs
 ├── stats/                      stats.md, crop_failures.csv, sample sheets
 ├── raw/        (not in git)    original downloads
 └── data/eye|mouth/ (not in git) crop images
@@ -82,7 +90,8 @@ Images are too big for git, so they're shared on Google Drive. Pick **one** opti
 
 **Option 1 — download the ready-made crops (easiest, for training / Phase 2)**
 1. Download `data_crops.zip` (≈2.5 GB, DMD + D3S crops, includes EAR/MAR in `data/index.csv`) from the team Drive: *(https://drive.google.com/file/d/1ui2ieJo0GFdA0aDaYb5pz0D-ujreusKB/view?usp=sharing)*
-2. Move it into your cloned repo folder (the one with `README.md`) and unzip it there:
+2. Move it into your cloned repo folder (the one with `README.md`). If you already have `data/eye` and `data/mouth`,
+   delete or rename them first (old crops would stay mixed in). Then unzip it there:
    ```bash
    cd cs441-driver-drowsiness
    unzip data_crops.zip        # creates data/eye/... and data/mouth/...
