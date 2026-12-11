@@ -75,4 +75,20 @@ included) goes from about 9.6:1 train / 6.0:1 val to 4.9:1 train / 2.8:1 val. Ev
 `stats/new_raw_label_fixes.csv`.
 
 Known gaps: half-closed eyes in gZ_37 are not caught (its whole video has a low EAR, so the ratio looks normal).
-Crops are not rebuilt yet; the added Yawn frames have paths under new_raw/.
+
+## Step 4: EAR/MAR rules on train people only (Phase 2 fix)
+
+Applied to the validation people too, the four EAR/MAR rules removed exactly the frames where the EAR/MAR
+baseline makes mistakes (talking, wide-open no_yawn, half-closed eyes): on val there were zero DMD mouth frames
+with MAR between 0.30 and 0.45, so MAR scored a perfect F1 there by construction. Before cleaning, MAR at a
+threshold of 0.30-0.45 flags 0.7-3.6% of val no_yawn frames as yawn.
+
+Change: the EAR/MAR rules now apply to train people only (splits.csv). No-face and hand-over-mouth still apply
+to everyone. Train rows are unchanged. Val gets back 107 no_yawn, 19 yawn, 24 closed-eye and 3 open-eye labels.
+These were checked visually; 5 were dropped (`stats/val_manual_drops.csv`: an object over the mouth in 3,
+a hand rubbing the eyes in 2). All other restored frames are open/talking mouths, yawn onset/offset and
+half-closed eyes, i.e. real hard cases, so they keep their labels.
+
+Rebuilt (from the pre-cleaning manifest of commit 86b8e3f): 21,047 frames, 51,791 crops, 0 failures.
+Val now: mouth yawn 1,090 / no_yawn 3,130, eye closed 2,176 / open 6,964 crops. MAR-only AUC on mouth val
+0.9995 (best-threshold F1 0.982), EAR-only AUC on eye val 0.9976.

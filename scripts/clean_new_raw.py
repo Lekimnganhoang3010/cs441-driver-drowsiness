@@ -13,6 +13,10 @@ Neutral EAR, because subjects differ: 0.23 for gZ_37 vs 0.34 for gB_6):
   Neutral   & MAR >= 0.30                        -> mouth label dropped (talking / mouth open, not a clean no_yawn)
   Yawn      & MAR <  0.45                        -> mouth label dropped (yawn onset/offset, barely open)
   Neutral or Yawn & hand_mouth >= 0.50           -> mouth label dropped (hand covers the mouth)
+The four EAR/MAR rules apply to TRAIN people only (splits.csv); val people keep those frames so the val set
+still contains the hard cases (talking, half-open eyes) that every method is judged on. The no-face and hand
+rules apply to everyone (they don't use EAR/MAR). Labels listed in stats/val_manual_drops.csv (visual check of
+those restored val frames: hand/object covering the eye or mouth) are blanked too.
 "Dropped label" = the label for that task is blanked; the other task's label stays (e.g. a Neutral frame with a hand
 over the mouth is still a good open-eye example). A row with both labels blank is removed.
 
@@ -21,17 +25,20 @@ Eyeclose / Neutral stay at the existing every-5th-frame sampling. Added paths ar
 
 Usage: python scripts/clean_new_raw.py            # dry run: writes fixes csv, prints counts
        python scripts/clean_new_raw.py --apply    # also rewrites frames/manifest.csv
+Run it on the PRE-cleaning manifest (labels blanked by an earlier run can't come back), e.g.
+       git show 86b8e3f:frames/manifest.csv > frames/manifest.csv && python scripts/clean_new_raw.py --apply
 """
 import argparse
 
 import pandas as pd
 
-from config import MANIFEST_COLS, ROOT, STATS
+from config import MANIFEST_COLS, ROOT, SPLITS_CSV, STATS
 from manifest_utils import load_manifest
 
 GLASSES = {"gA_1", "gE_29", "gZ_36"}
 CLOSED_MAX_RATIO, OPEN_MIN_RATIO = 0.70, 0.50
 NEUTRAL_MAR_MAX, YAWN_MAR_MIN, HAND_MAX = 0.30, 0.45, 0.50
+MANUAL_DROPS = STATS / "val_manual_drops.csv"   # file, task (eye/mouth), reason
 
 
 def flag(feat):
@@ -51,12 +58,22 @@ def flag(feat):
             reasons[i].append(why)
 
     ok = f.ok == 1
+    # EAR/MAR rules only for train people: on val they would remove exactly the frames where the
+    # EAR/MAR baseline (and the models) make mistakes, so val would overstate every method.
+    subset = ("dmd_" + f.subject).map(dict(pd.read_csv(SPLITS_CSV, dtype=str).values))
+    if subset.isna().any():
+        raise SystemExit(f"subjects missing from splits.csv: {sorted(f.subject[subset.isna()].unique())}")
+    rule = ok & subset.eq("train")
     mark(~ok, "drop_frame", "no_face")
-    mark(ok & (f.label == "Eyeclose") & (f.ratio > CLOSED_MAX_RATIO), "drop_eye", "closed_but_eye_open")
-    mark(ok & (f.label == "Neutral") & (f.ratio < OPEN_MIN_RATIO), "drop_eye", "open_but_eye_closed")
-    mark(ok & (f.label == "Neutral") & (f.mar >= NEUTRAL_MAR_MAX), "drop_mouth", "no_yawn_but_mouth_open")
-    mark(ok & (f.label == "Yawn") & (f.mar < YAWN_MAR_MIN), "drop_mouth", "yawn_barely_open")
+    mark(rule & (f.label == "Eyeclose") & (f.ratio > CLOSED_MAX_RATIO), "drop_eye", "closed_but_eye_open")
+    mark(rule & (f.label == "Neutral") & (f.ratio < OPEN_MIN_RATIO), "drop_eye", "open_but_eye_closed")
+    mark(rule & (f.label == "Neutral") & (f.mar >= NEUTRAL_MAR_MAX), "drop_mouth", "no_yawn_but_mouth_open")
+    mark(rule & (f.label == "Yawn") & (f.mar < YAWN_MAR_MIN), "drop_mouth", "yawn_barely_open")
     mark(ok & f.label.isin(["Neutral", "Yawn"]) & (f.hand_mouth >= HAND_MAX), "drop_mouth", "hand_over_mouth")
+    man = pd.read_csv(MANUAL_DROPS)   # visual check of the val frames the EAR/MAR rules no longer touch
+    for task in ("eye", "mouth"):
+        for why, files in man[man.task == task].groupby("reason").file:
+            mark(f.file.isin(files), f"drop_{task}", why)
     f["reason"] = [";".join(r) for r in reasons]
     return f
 
