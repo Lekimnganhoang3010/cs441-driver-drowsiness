@@ -5,6 +5,8 @@
     python scripts/eye_finetune.py --fold dmd2d3s   # cross-dataset (train DMD, test D3S)
     python scripts/eye_finetune.py --augment        # step 6: same, with training augmentation
                                                     #   -> method name "finetune_aug"
+    python scripts/eye_finetune.py --rescore        # labels of the val set changed, train set did not:
+                                                    #   re-score the saved epochs, no retraining
     python scripts/eye_finetune.py --preview-aug    # save stats/eye_aug_examples.jpg and exit
 
 Training (two stages, as in the team plan)
@@ -19,6 +21,7 @@ Training (two stages, as in the team plan)
 
 Model selection: after every epoch the val crops are scored, L/R averaged per frame, and the
 epoch with the best val F1 (threshold picked on val) is kept -> checkpoints/ (not in git).
+Every epoch is also saved in checkpoints/epochs/, so --rescore can redo this choice later.
 
 Output (team format, one row per frame, score = P(closed)):
   preds/eye_finetune_<fold>.csv, preds/crop_level/eye_finetune_<fold>.csv,
@@ -26,6 +29,7 @@ Output (team format, one row per frame, score = P(closed)):
 """
 import argparse
 import random
+import shutil
 import time
 
 import numpy as np
@@ -36,6 +40,7 @@ from eye_frozen import POS, fold_masks, quick_check, rel, to_frames
 
 PRED_DIR = ROOT / "preds"
 CKPT_DIR = ROOT / "checkpoints"
+EPOCH_DIR = CKPT_DIR / "epochs"
 SEED = 441
 
 
@@ -170,6 +175,52 @@ def val_metrics(frames):
     return roc_auc_score(frames.label, frames.score), float(f1[k]), float(t[k])
 
 
+def save_outputs(ev, log, tag, method):
+    """Write crop-level scores, frame-level scores (team format) and the per-epoch log."""
+    for d in (PRED_DIR, PRED_DIR / "crop_level", PRED_DIR / "logs"):
+        d.mkdir(exist_ok=True)
+    ev[["path", "frame_path", "person_id", "subset", "label", "score"]].to_csv(
+        PRED_DIR / "crop_level" / f"eye_{tag}.csv", index=False)
+    frames = to_frames(ev)
+    dest = PRED_DIR / f"eye_{tag}.csv"
+    frames.to_csv(dest, index=False, float_format="%.6f")
+    if log is not None:
+        pd.DataFrame(log).to_csv(PRED_DIR / "logs" / f"eye_{tag}.csv", index=False)
+    print(f"-> {rel(dest)} ({len(frames)} frames)")
+    quick_check(frames, method)
+
+
+def rescore(model, loader, evalset, device, tag, method):
+    """Score the saved epochs on the current val labels and keep the best one. No training.
+    Only valid if the TRAIN labels are the same as when the model was trained."""
+    import torch
+    ckpt = CKPT_DIR / f"eye_{tag}.pt"
+    files = sorted(EPOCH_DIR.glob(f"eye_{tag}_e[0-9][0-9].pt"))
+    if not files and not ckpt.exists():
+        raise SystemExit(f"nothing to re-score: no saved model for {tag}")
+    if not files:
+        print(f"no per-epoch models for {tag}: re-scoring {rel(ckpt)} only, log left as it is")
+    val_mask = (evalset.subset == "val").values
+    best, rows = (-1.0, None, None), {}
+    for f in files or [ckpt]:
+        model.load_state_dict(torch.load(f, map_location=device, weights_only=True))
+        ev = evalset.assign(score=score_crops(model, loader, device))
+        auc, f1, thr = val_metrics(to_frames(ev[val_mask]))
+        print(f"{f.stem}: val AUC {auc:.4f}  val F1 {f1:.4f}")
+        if files:
+            rows[int(f.stem[-2:])] = dict(val_auc=auc, val_f1=f1, val_threshold=thr)
+        if f1 > best[0]:
+            best = (f1, ev, f)
+    log = None
+    if files:
+        log = pd.read_csv(PRED_DIR / "logs" / f"eye_{tag}.csv")      # keeps stage / train_loss / minutes
+        for col in ("val_auc", "val_f1", "val_threshold"):
+            log[col] = [rows[e][col] for e in log.epoch]
+        shutil.copyfile(best[2], ckpt)
+    print(f"\nbest: {best[2].stem}")
+    save_outputs(best[1], log, tag, method)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--fold", default="main", choices=["main", "dmd2d3s", "d3s2dmd"])
@@ -183,6 +234,8 @@ def main():
     ap.add_argument("--workers", type=int, default=0)
     ap.add_argument("--augment", action="store_true", help="step 6: augment training images")
     ap.add_argument("--preview-aug", action="store_true", help="save augmentation examples and exit")
+    ap.add_argument("--rescore", action="store_true",
+                    help="re-score saved models on the current val labels, no training")
     ap.add_argument("--smoke", action="store_true", help="tiny quick run to check everything works")
     args = ap.parse_args()
     if args.augment and args.method == "finetune":
@@ -208,6 +261,7 @@ def main():
         keep = evalset[evalset.subset == "val"].frame_path.drop_duplicates().sample(128, random_state=SEED)
         evalset = evalset[evalset.frame_path.isin(keep)]
         args.epochs_head, args.epochs_ft = 1, 1
+    tag = f"{args.method}_{args.fold}" + ("_smoke" if args.smoke else "")
     print(f"fold {args.fold} on {device}: train {len(train)} crops "
           f"({int(train.label.sum())} closed), eval {len(evalset)} crops")
 
@@ -217,12 +271,17 @@ def main():
         EyeDataset(df.path, df.label, tf), batch_size=args.batch, shuffle=shuffle,
         num_workers=args.workers, generator=torch.Generator().manual_seed(SEED) if shuffle else None)
     train_loader, eval_loader = dl(train, train_tf, True), dl(evalset, eval_tf, False)
+    if args.rescore:
+        rescore(model, eval_loader, evalset, device, tag, args.method)
+        return
     print(f"augmentation: {'ON (training images only)' if args.augment else 'off'}")
     val_mask = (evalset.subset == "val").values
     loss_fn = torch.nn.BCEWithLogitsLoss()
 
-    CKPT_DIR.mkdir(exist_ok=True)
-    ckpt = CKPT_DIR / f"eye_{args.method}_{args.fold}.pt"
+    EPOCH_DIR.mkdir(parents=True, exist_ok=True)
+    for old in EPOCH_DIR.glob(f"eye_{tag}_e[0-9][0-9].pt"):          # epochs of an earlier run
+        old.unlink()
+    ckpt = CKPT_DIR / f"eye_{tag}.pt"
     log, best, epoch = [], (-1.0, None), 0
     stages = [("head", 0, args.lr_head, args.epochs_head),
               ("finetune", args.unfreeze, args.lr_ft, args.epochs_ft)]
@@ -249,6 +308,7 @@ def main():
             auc, f1, thr = val_metrics(to_frames(ev[val_mask]))
             log.append(dict(epoch=epoch, stage=stage, train_loss=total / n, val_auc=auc, val_f1=f1,
                             val_threshold=thr, minutes=(time.time() - t0) / 60))
+            torch.save(model.state_dict(), EPOCH_DIR / f"eye_{tag}_e{epoch:02d}.pt")
             better = f1 > best[0]
             print(f"epoch {epoch} ({stage}): train loss {total / n:.4f}  val AUC {auc:.4f}  "
                   f"val F1 {f1:.4f}  [{(time.time() - t0) / 60:.1f} min]{'  <- best' if better else ''}")
@@ -256,20 +316,9 @@ def main():
                 best = (f1, ev)
                 torch.save(model.state_dict(), ckpt)
 
-    PRED_DIR.mkdir(exist_ok=True)
-    for sub in ("crop_level", "logs"):
-        (PRED_DIR / sub).mkdir(exist_ok=True)
-    tag = f"{args.method}_{args.fold}" + ("_smoke" if args.smoke else "")
-    ev = best[1]
-    ev[["path", "frame_path", "person_id", "subset", "label", "score"]].to_csv(
-        PRED_DIR / "crop_level" / f"eye_{tag}.csv", index=False)
-    frames = to_frames(ev)
-    dest = PRED_DIR / f"eye_{tag}.csv"
-    frames.to_csv(dest, index=False, float_format="%.6f")
-    pd.DataFrame(log).to_csv(PRED_DIR / "logs" / f"eye_{tag}.csv", index=False)
     best_epoch = max(log, key=lambda r: r["val_f1"])["epoch"]
-    print(f"\nbest epoch {best_epoch} -> {rel(dest)} ({len(frames)} frames); model in {rel(ckpt)}")
-    quick_check(frames, args.method)
+    print(f"\nbest epoch {best_epoch}; model in {rel(ckpt)}")
+    save_outputs(best[1], log, tag, args.method)
 
 
 if __name__ == "__main__":
