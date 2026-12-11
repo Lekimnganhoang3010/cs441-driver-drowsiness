@@ -22,3 +22,7 @@ features/
 checkpoints/
 
 new_raw/
+
+# crops and results set aside locally
+old_crops/
+backups/
