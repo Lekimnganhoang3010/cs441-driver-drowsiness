@@ -1,14 +1,3 @@
-"""TEMPORARY stand-in for Person B's cropper, so Person A can test the pipeline end to end.
-
-When B delivers, B puts the real function in scripts/cropper.py with the same signature:
-    crop_face(frame_bgr) -> (eye_crops, mouth_crop, landmarks) or None
-build_dataset.py uses scripts/cropper.py automatically if it exists, otherwise this file.
-
-eye_crops is a list [left_eye, right_eye] (one eye per image -- same as MRL Eye, so datasets can mix).
-Crops are square, CROP_SIZE x CROP_SIZE, BGR.
-
-Needs the legacy MediaPipe "solutions" API:  pip install "mediapipe==0.10.21"
-"""
 import cv2
 import numpy as np
 

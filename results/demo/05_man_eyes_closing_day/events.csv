@@ -1,0 +1,5 @@
+method,start_s,end_s,length_s,reason
+cnn,1.68,2.4,0.72,eyes closed
+cnn,8.64,13.44,4.8,PERCLOS
+ear_mar,1.04,2.48,1.44,eyes closed
+ear_mar,8.64,13.44,4.8,PERCLOS

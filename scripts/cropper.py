@@ -1,20 +1,3 @@
-"""Person B's cropper: MediaPipe FaceLandmarker (Tasks API) -> eye crops, mouth crop, landmarks.
-
-    crop_face(frame_bgr) -> ([left_eye, right_eye], mouth, landmarks)  or None
-
-- eye crops: one eye per image, [left side of image, right side of image]
-- every crop is CROP_SIZE x CROP_SIZE, BGR uint8
-- landmarks: (478, 2) float pixel array (x, y)
-- returns None (never raises) when there is no usable face
-
-Robustness steps (in order):
-  1. detect on the raw frame
-  2. no face -> retry on CLAHE-normalized frame (dark / IR / low-contrast)
-  3. still none and frame is small -> retry on 2x upscaled frame (tiny faces)
-  4. reject faces whose eye/mouth landmarks fall mostly outside the frame (partial face)
-
-Needs mediapipe with the Tasks API and model/face_landmarker.task.
-"""
 from pathlib import Path
 
 import cv2

@@ -1,33 +1,3 @@
-"""Person B step 3: label cleaning for DMD (new_raw) + add the extra Yawn frames to frames/manifest.csv.
-
-Input : stats/new_raw_features.csv (scripts/new_raw_features.py: face found, EAR, MAR, hand_mouth per frame)
-        new_raw/manifest.csv       (88,055 annotated DMD frames, same 13 subjects as the current dataset)
-Output: stats/new_raw_label_fixes.csv   every frame with an action (frame, subject, label, task, reason, values)
-        frames/manifest.csv             (only with --apply) DMD rows cleaned + unused Yawn frames added
-
-THRESHOLDS (recorded so the EAR/MAR baseline is not circular; EAR is relative to each subject's own median
-Neutral EAR, because subjects differ: 0.23 for gZ_37 vs 0.34 for gB_6):
-  no face found                                  -> drop frame (both tasks)
-  Eyeclose  & EAR/subject_neutral_EAR > 0.70     -> eye label dropped   (eye visibly open / transition)
-  Neutral   & EAR/subject_neutral_EAR < 0.50     -> eye label dropped   (blink inside Neutral)
-  Neutral   & MAR >= 0.30                        -> mouth label dropped (talking / mouth open, not a clean no_yawn)
-  Yawn      & MAR <  0.45                        -> mouth label dropped (yawn onset/offset, barely open)
-  Neutral or Yawn & hand_mouth >= 0.50           -> mouth label dropped (hand covers the mouth)
-The four EAR/MAR rules apply to TRAIN people only (splits.csv); val people keep those frames so the val set
-still contains the hard cases (talking, half-open eyes) that every method is judged on. The no-face and hand
-rules apply to everyone (they don't use EAR/MAR). Labels listed in stats/val_manual_drops.csv (visual check of
-those restored val frames: hand/object covering the eye or mouth) are blanked too.
-"Dropped label" = the label for that task is blanked; the other task's label stays (e.g. a Neutral frame with a hand
-over the mouth is still a good open-eye example). A row with both labels blank is removed.
-
-Extra frames: every Yawn frame of new_raw not yet in the manifest is added (only if it passes the rules above).
-Eyeclose / Neutral stay at the existing every-5th-frame sampling. Added paths are raw/dmd/Frames/<subject>/Yawn/<file> (raw/dmd/Frames is a symlink to new_raw/).
-
-Usage: python scripts/clean_new_raw.py            # dry run: writes fixes csv, prints counts
-       python scripts/clean_new_raw.py --apply    # also rewrites frames/manifest.csv
-Run it on the PRE-cleaning manifest (labels blanked by an earlier run can't come back), e.g.
-       git show 86b8e3f:frames/manifest.csv > frames/manifest.csv && python scripts/clean_new_raw.py --apply
-"""
 import argparse
 
 import pandas as pd

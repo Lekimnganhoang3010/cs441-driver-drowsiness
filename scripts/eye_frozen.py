@@ -1,29 +1,3 @@
-"""Phase 2, steps 3-4 (Person A): frozen MobileNetV3 features + Logistic Regression / Random Forest
-for eye closed vs open.
-
-    python scripts/eye_frozen.py                    # fold "main" (splits.csv train -> val)
-    python scripts/eye_frozen.py --fold dmd2d3s     # train on DMD, test on D3S (cross-dataset)
-    python scripts/eye_frozen.py --fold d3s2dmd     # train on D3S, test on DMD
-
-What it does
-1. Feature extraction (step 3): every eye crop in data/index.csv goes once through ImageNet-pretrained
-   MobileNetV3-Large with all weights frozen; the 960-number output (after global average pooling)
-   is that crop's feature vector. Cached in features/ (not in git), so later runs skip this.
-2. Classifiers (step 4): Logistic Regression and Random Forest trained on the train crops' features.
-   No class weights / resampling (TA: first pass on raw data).
-3. Predictions: probability of "closed" for each val/test crop, then the L and R crops of a frame are
-   averaged -> one row per frame, in the team format:
-       preds/eye_frozen_lr_<fold>.csv, preds/eye_frozen_rf_<fold>.csv
-       columns: frame_path, person_id, subset, label (1 = closed), score (higher = more closed)
-   Crop-level scores (before averaging) go to preds/crop_level/ for the average-vs-max comparison.
-4. Prints a quick sanity check on val (AUC, precision / recall / F1 for "closed").
-   The official numbers come from Person C's evaluate.py.
-
-Folds
-  main     train = subset "train", val = subset "val" (splits.csv; DMD + D3S)
-  dmd2d3s  train = DMD train people, val = DMD val people, test = all D3S people
-  d3s2dmd  train = D3S train people, val = D3S val people, test = all DMD people
-"""
 import argparse
 import time
 
@@ -44,7 +18,6 @@ def rel(p):
 
 # ---------------------------------------------------------------- step 3: frozen features
 class CropDataset:
-    """Loads crop images by path (module-level so DataLoader workers can pickle it on macOS)."""
     def __init__(self, paths, tf):
         self.paths, self.tf = paths, tf
 

@@ -1,18 +1,3 @@
-"""Extract 1-in-N frames from a video and add them to frames/manifest.csv.
-
-For sources that give VIDEO-level labels (NTHU-DDD, YawDD). D3S does not need this (see index_d3s.py).
-
-Example (a YawDD yawning clip):
-    python scripts/extract_frames.py --video raw/yawdd/12-MaleGlasses-Yawning.avi \
-        --source yawdd --person-id yawdd_12 --raw-label Yawning \
-        --mouth-label yawn --glasses 1 --step 5
-
-Example (an NTHU night clip):
-    python scripts/extract_frames.py --video raw/nthu/005/night/sleepyCombination.avi \
-        --source nthu --person-id nthu_005 --raw-label sleepyCombination \
-        --is-ir 1 --lighting night --step 5
-    (NTHU also ships per-frame label .txt files -- write a small index_nthu.py for those when it arrives.)
-"""
 import argparse
 from pathlib import Path
 

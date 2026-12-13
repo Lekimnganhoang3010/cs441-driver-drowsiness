@@ -1,8 +1,3 @@
-"""Count images per class / person / condition and flag problems. Writes stats/stats.md.
-
-Works before cropping (from frames/manifest.csv) and after (from data/index.csv).
-    python scripts/dataset_stats.py
-"""
 import pandas as pd
 
 from config import DATA_INDEX, SPLITS_CSV, STATS

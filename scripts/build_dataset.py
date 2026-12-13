@@ -1,22 +1,3 @@
-"""Crop every manifest frame and save into the agreed folder layout:
-
-    data/eye/{train,val}/{closed,open}/<person>[_<video>]_<frame>_{L,R}.png
-    data/mouth/{train,val}/{yawn,no_yawn}/<person>[_<video>]_<frame>.png
-
-Also writes data/index.csv (one row per crop) and stats/crop_failures.csv (frames with no face).
-index.csv includes `ear` and `mar`: EAR / MAR of the FULL frame the crop came from, computed from the
-same MediaPipe landmarks used for cropping (see scripts/face_metrics.py). Every crop of a frame
-(eye L, eye R, mouth) carries the same frame-level values.
-
-Usage:
-    python scripts/build_dataset.py                  # RGB crops (default)
-    python scripts/build_dataset.py --grayscale      # gray -> 3 channels (matches IR footage)
-    python scripts/build_dataset.py --limit 50       # quick test
-    python scripts/build_dataset.py --overwrite      # rewrite crop images (needed when the cropper changes
-                                                     # or when switching --grayscale on/off)
-Landmarks (and EAR/MAR) are recomputed for every frame on every run; without --overwrite only the
-missing crop images are written.
-"""
 import argparse
 
 import cv2

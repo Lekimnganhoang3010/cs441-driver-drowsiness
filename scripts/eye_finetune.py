@@ -1,32 +1,3 @@
-"""Phase 2, step 5 (Person A): fine-tune MobileNetV3-Large for eye closed vs open.
-
-    python scripts/eye_finetune.py --smoke          # 1-minute test run on a few hundred crops
-    python scripts/eye_finetune.py                  # full run, fold "main"  (~20-40 min on M1)
-    python scripts/eye_finetune.py --fold dmd2d3s   # cross-dataset (train DMD, test D3S)
-    python scripts/eye_finetune.py --augment        # step 6: same, with training augmentation
-                                                    #   -> method name "finetune_aug"
-    python scripts/eye_finetune.py --rescore        # labels of the val set changed, train set did not:
-                                                    #   re-score the saved epochs, no retraining
-    python scripts/eye_finetune.py --preview-aug    # save stats/eye_aug_examples.jpg and exit
-
-Training (two stages, as in the team plan)
-  Stage 1 - head only:   backbone frozen, train the classifier head (new 1-output last layer).
-  Stage 2 - fine-tune:   also unfreeze the last --unfreeze blocks of the backbone, smaller learning rate.
-  Raw data: no class weights, no resampling (TA: first pass on raw data; step 7 rebalancing only
-  if recall is low). Without --augment: no augmentation (step 5).
-  --augment (step 6, TRAINING images only; val/test are never augmented):
-    brightness/contrast jitter, random grayscale (IR-like), Gaussian blur, Gaussian noise,
-    and synthetic glare spots (bright blobs, like light reflecting off eyeglasses).
-  Frozen layers keep their BatchNorm statistics fixed (eval mode), so they stay exactly ImageNet.
-
-Model selection: after every epoch the val crops are scored, L/R averaged per frame, and the
-epoch with the best val F1 (threshold picked on val) is kept -> checkpoints/ (not in git).
-Every epoch is also saved in checkpoints/epochs/, so --rescore can redo this choice later.
-
-Output (team format, one row per frame, score = P(closed)):
-  preds/eye_finetune_<fold>.csv, preds/crop_level/eye_finetune_<fold>.csv,
-  preds/logs/eye_finetune_<fold>.csv  (per-epoch loss / val AUC / F1, for the report)
-"""
 import argparse
 import random
 import shutil

@@ -1,0 +1,12 @@
+method,start_s,end_s,length_s,reason
+cnn,11.211,12.41,1.2,PERCLOS
+cnn,12.713,12.81,0.1,PERCLOS
+cnn,12.913,16.02,3.1,PERCLOS
+cnn,16.316,16.42,0.1,PERCLOS
+cnn,16.717,18.12,1.4,PERCLOS
+ear_mar,5.506,6.61,1.1,yawn
+ear_mar,11.211,12.41,1.2,PERCLOS
+ear_mar,12.713,12.81,0.1,PERCLOS
+ear_mar,12.913,16.02,3.1,PERCLOS
+ear_mar,16.316,16.42,0.1,PERCLOS
+ear_mar,16.717,18.12,1.4,PERCLOS

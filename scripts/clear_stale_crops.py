@@ -1,12 +1,3 @@
-"""Move crops that are no longer in data/index.csv out of data/eye and data/mouth.
-
-build_dataset.py never deletes images, so when a label is dropped or changed the old crop stays in its
-class folder, and ImageFolder would still train on it. Run this after build_dataset.py and BEFORE zipping
-data/ for the team Drive. Nothing is deleted: files go to old_crops/ with the same folder layout.
-
-    python scripts/clear_stale_crops.py            # dry run: only counts
-    python scripts/clear_stale_crops.py --apply    # move them
-"""
 import argparse
 from collections import Counter
 
