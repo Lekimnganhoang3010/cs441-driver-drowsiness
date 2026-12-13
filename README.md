@@ -38,7 +38,6 @@ into frames by Person B. D3S is kept (no person overlaps between the two — che
 │   ├── config.py               shared paths, crop size, label names
 │   ├── index_d3s.py            D3S labeled frames  -> frames/manifest.csv
 │   ├── index_dmd.py            DMD frames (B's zip) -> frames/manifest.csv
-│   ├── extract_frames.py       any video, 1-in-N frames -> frames/ + manifest (NTHU, YawDD)
 │   ├── make_splits.py          splits.csv, by PERSON; existing people never move
 │   ├── build_dataset.py        manifest + splits + crop_face() -> data/{eye,mouth}/...
 │   ├── cropper.py              Person B's crop_face() (MediaPipe FaceLandmarker, model/face_landmarker.task)
@@ -118,6 +117,50 @@ python scripts/dataset_stats.py
 
 `build_dataset.py` options: `--limit 50` (quick test), `--grayscale` (gray → 3 channels, to match IR),
 `--overwrite` (redo existing crops; needed when the cropper changes or when switching `--grayscale`).
+
+Label cleaning (only when rebuilding from raw; needs the full DMD frames in `new_raw/`, rules and history in
+[stats/new_raw_spotcheck.md](stats/new_raw_spotcheck.md)):
+
+```bash
+python scripts/new_raw_features.py             # EAR / MAR / hand flag per frame -> stats/new_raw_features.csv
+python scripts/clean_new_raw.py --apply        # blank / drop bad labels in frames/manifest.csv
+python scripts/build_dataset.py --overwrite && python scripts/dataset_stats.py
+```
+
+## Reproduce the results
+
+Starting from the crops (Option 1 above). Every step writes `preds/<task>_<method>_<fold>.csv`
+(see [docs/EYE_RESULTS.md](docs/EYE_RESULTS.md) and [docs/MOUTH_RESULTS.md](docs/MOUTH_RESULTS.md)).
+Folds: `main`, `dmd2d3s`, `d3s2dmd`. Not in git: `checkpoints/` and `features/` (re-created by these steps)
+and the test videos in `raw/test_set/`.
+
+```bash
+python scripts/check_env.py                    # once: torch, weights, data folders
+
+# 1. learned models, for each fold (--fold main | dmd2d3s | d3s2dmd)
+python scripts/eye_frozen.py --fold <fold>                # frozen + LR / RF
+python scripts/mouth_frozen.py --fold <fold>
+python scripts/eye_finetune.py --augment --fold <fold>    # eye: finetune_aug on all folds,
+python scripts/eye_finetune.py                            #      plain finetune on main only
+python scripts/mouth_finetune.py --fold <fold>            # mouth: finetune and finetune_aug on all folds
+python scripts/mouth_finetune.py --augment --fold <fold>
+
+# 2. EAR / MAR baseline (all folds; needs the step-1 preds files for the frame lists)
+python step4_sweep.py
+
+# 3. comparison: same cutoff rule for every method
+python evaluate.py                             # -> results/comparison.csv, per_person.csv, per_condition.csv, errors.csv
+python scripts/baseline_failures.py            # -> results/baseline_failures_{eye,mouth}.jpg
+
+# 4. labelled test videos (raw/test_set/*.mp4, labels in stats/test_video_labels_.xlsx)
+python scripts/score_test_videos.py            # -> preds/*_testvid*.csv, results/test_video_scores.csv
+python evaluate.py                             # adds the *_testvid / *_testvidface rows
+python scripts/temporal_test_videos.py         # -> results/temporal.csv, temporal_events.csv
+python scripts/split_summary.py                # train / val / test table -> results/split_summary.csv
+
+# 5. demo
+python scripts/detect_video.py --video raw/test_set   # -> results/demo/<video>/
+```
 
 ## Label mapping
 

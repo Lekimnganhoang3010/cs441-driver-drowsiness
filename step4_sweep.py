@@ -6,13 +6,13 @@ prediction files (preds/{eye,mouth}_<method>_<fold>.csv). For each fold:
 
   * threshold is picked on the tune rows, scores are reported on the report rows
       folds with 'test' rows (dmd2d3s, d3s2dmd): tune = val,   report = test
-      other folds (main):                        tune = train, report = val
+      other folds (main):                        tune = val,   report = val (a little optimistic)
   * metrics: AUC, F1-optimal P/R/F1, confusion matrix, false alarms at fixed recall
     (threshold from tune AND oracle on report), per-event detection, per-condition
     table, person-level cluster bootstrap CIs
   * writes preds/{task}_ear_mar_{fold}.csv (frame_path, person_id, subset, label, score)
 
-Usage:  python sweep_ear_mar.py [--task eye|mouth|both] [--boot 500]
+Usage:  python step4_sweep.py [--task eye|mouth|both] [--boot 500]
 """
 import argparse
 import glob
@@ -147,7 +147,7 @@ def run_fold(task, cfg, fold, ref_path, idx, args, summary):
     if miss.any():   # undetected face -> counts as 'no alarm' instead of silently dropped
         d.loc[miss, "s"] = d.loc[~miss, "s"].min() - 1.0
     subs = set(d.subset)
-    tune_n, rep_n = ("val", "test") if "test" in subs else ("train", "val")
+    tune_n, rep_n = "val", ("test" if "test" in subs else "val")
     tune, rep = d[d.subset == tune_n], d[d.subset == rep_n].copy()
     if tune.empty or rep.empty:
         print(f"[{task}/{fold}] need '{tune_n}' and '{rep_n}' rows, have {sorted(subs)}")

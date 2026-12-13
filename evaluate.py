@@ -2,6 +2,8 @@
 
 Writes results/comparison.csv, results/per_condition.csv, results/per_person.csv, and
 results/errors.csv. Prediction CSVs follow the repository's agreed five-column format.
+Every method gets its cutoff the same way: best F1 on the file's val rows. Metrics are on the test rows
+when present (cross-dataset folds), else on the val rows (main fold, slightly optimistic).
 """
 from pathlib import Path
 
@@ -27,6 +29,22 @@ def metrics(d):
             "accuracy": (tp + tn) / max(len(d), 1), "tn": tn, "fp": fp, "fn": fn, "tp": tp}
 
 
+def best_f1_threshold(y, s):
+    """Threshold t (predict s >= t) with the highest F1 on (y, s)."""
+    o = np.argsort(-s, kind="stable")
+    ss, yy = s[o], y[o].astype(int)
+    tp, fp = np.cumsum(yy), np.cumsum(1 - yy)
+    last = np.r_[ss[1:] != ss[:-1], True]          # one point per distinct score
+    tp, fp, th = tp[last], fp[last], ss[last]
+    f1 = 2 * tp / np.maximum(tp + fp + yy.sum(), 1)
+    return float(th[int(np.argmax(f1))])
+
+
+def auc(y, s):
+    from sklearn.metrics import roc_auc_score
+    return roc_auc_score(y, s) if 0 < y.sum() < len(y) else np.nan
+
+
 def main():
     meta = pd.read_csv(ROOT / "data" / "index.csv", dtype=str, keep_default_na=False)
     meta = meta[["frame_path", "part", "cls", "source", "glasses", "lighting", "is_ir"]]
@@ -48,8 +66,6 @@ def main():
         meta = pd.concat([meta, eye, mouth], ignore_index=True)
     meta = meta.drop_duplicates(["frame_path", "part"], keep="last")
     rows, conditions, people, errors = [], [], [], []
-    thresholds_path = PRED_DIR / "thresholds.csv"
-    tuned = pd.read_csv(thresholds_path).set_index("model").score_threshold.to_dict() if thresholds_path.exists() else {}
     files = sorted(p for p in PRED_DIR.glob("*.csv") if p.name != "" and p.name != "crop_level")
     for path in files:
         task = "eye" if path.name.startswith("eye_") else "mouth" if path.name.startswith("mouth_") else None
@@ -63,13 +79,19 @@ def main():
         d = d[d.label.isin([0, 1])].copy()
         if d.empty:
             continue
-        # The selected EAR/MAR threshold was tuned on train and is represented by score directly
-        # only for binary baseline CSVs; model scores use the conventional 0.5 decision cutoff.
-        cutoff = float(tuned.get(path.stem, 0.5))
+        # Same rule for every method (models and EAR/MAR): the cutoff is the best-F1 threshold on the
+        # val rows; metrics are reported on the test rows when the file has them (cross-dataset folds),
+        # otherwise on the val rows (main fold: cutoff and report on the same people -> a little optimistic).
+        tune = d[d.subset == "val"]
+        if tune.empty:
+            continue
+        cutoff = best_f1_threshold(tune.label.to_numpy(), tune.score.to_numpy())
+        reported_on = "test" if d.subset.eq("test").any() else "val"
+        d = d[d.subset == reported_on].copy()
         d["prediction"] = (d.score >= cutoff).astype(int)
         d["task"], d["model"] = task, path.stem
-        base = {"task": task, "model": path.stem, "split": ",".join(sorted(d.subset.dropna().unique())),
-                "threshold": cutoff, **metrics(d)}
+        base = {"task": task, "model": path.stem, "tuned_on": "val", "reported_on": reported_on,
+                "threshold": cutoff, "auc": auc(d.label.to_numpy(), d.score.to_numpy()), **metrics(d)}
         rows.append(base)
         d["condition"] = d.glasses.astype(str).map({"0": "no_glasses", "1": "glasses"}).fillna("unknown_glasses") + "_" + d.lighting.fillna("unknown_lighting").astype(str)
         for key, group in d.groupby("condition", dropna=False):

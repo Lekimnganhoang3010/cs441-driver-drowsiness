@@ -256,7 +256,7 @@ def main():
     cut = cutoffs(a.eye_model, a.mouth_model)
     print("cutoffs (val people): " + ", ".join(f"{k} {x:.3f}" for k, x in cut.items()))
     scorer = Scorer(a)
-    _get_landmarker()   # cropper hides errors as "no face": load MediaPipe here so a broken install fails loudly
+    _get_landmarker()
     for video in videos:
         run(video, a, scorer, cut)
 
