@@ -1,19 +1,3 @@
-"""EAR / MAR from MediaPipe face landmarks (478-point topology, pixel coordinates).
-
-Shared by build_dataset.py (writes the `ear`, `mar` columns of data/index.csv) and anyone
-tuning baseline thresholds, so everybody uses exactly the same definition.
-
-EAR (Eye Aspect Ratio), per eye, six landmarks p1..p6:
-    EAR = (|p2 - p6| + |p3 - p5|) / (2 * |p1 - p4|)       p1, p4 = eye corners
-    reported value = mean of left and right eye
-MAR (Mouth Aspect Ratio):
-    MAR = |inner upper lip - inner lower lip| / |left mouth corner - right mouth corner|
-          = |lm[13] - lm[14]| / |lm[78] - lm[308]|
-    (same definition as scripts/label_spotcheck.py, so its thresholds carry over)
-
-Landmarks must be in PIXELS (crop_face() returns them that way). Normalized 0-1 coordinates
-would distort the ratios on non-square frames.
-"""
 import numpy as np
 
 # p1..p6 = outer corner, upper-1, upper-2, inner corner, lower-2, lower-1

@@ -1,26 +1,3 @@
-"""Combine frame predictions over time on the labelled test videos: does it help, and does the alarm catch events?
-
-    python scripts/score_test_videos.py --labels stats/test_video_labels_.xlsx   # frame scores (all frames)
-    python evaluate.py                                                           # val cutoffs (comparison.csv)
-    python scripts/temporal_test_videos.py
-
-Input: results/test_video_scores.csv (every method's score for every 0.1 s frame; -1 = part not found) and each
-method's val cutoff from results/comparison.csv. Nothing is tuned on the videos. Two ways of combining over time:
-
-1. Smoothing (frame level). Score = mean of the scores seen in the last --smooth seconds (causal, as a live system
-   would do; frames where the part was not found are skipped), then the same val cutoff. Compared with the raw
-   frame F1 on the same frames (labelled frames where the part was found = the *_testvidface rows).
-2. Duration rule (event level), the demo's rule (detect_video.Rules): alarm while closed / yawn has lasted
-   >= --min-s seconds, a gap up to GAP_S = 0.25 s does not break the run; the part not found = not closed / no yawn.
-   - Real event: a run of labelled closed / yawn frames (gaps up to GAP_S) covering >= --min-s.
-   - Caught: an alarm frame between the event start and --late seconds after its end; delay = first alarm - start.
-   - False alarm: an alarm episode (consecutive alarm frames) with no labelled closed / yawn frame within --late
-     seconds and at least one labelled open / no_yawn frame. Episodes only over unlabelled frames are not counted.
-   Shorter positive runs (e.g. blinks) are not events, and an alarm on them is not a false alarm.
-PERCLOS is not scored: its window (60 s) is longer than every clip (9-29 s).
-
-Writes results/temporal.csv (one row per task x method) and results/temporal_events.csv (one row per event).
-"""
 import argparse
 
 import numpy as np

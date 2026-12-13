@@ -1,14 +1,3 @@
-"""Person B steps 1-2 on new_raw: cropper detection rate per subject + crop sample for label spot-check.
-
-new_raw/ = full DMD annotated frames (88,055; same 13 subjects as the current dataset, 18,504 already used).
-Samples frames NOT already in frames/manifest.csv, stratified per (subject, label), runs crop_face()
-in parallel, and writes:
-  stats/new_raw_detection.csv     one row per sampled frame (ok, reason, ear, mar, face size)
-  stats/new_raw_detection.md      detection rate per subject + failure reasons
-  <out>/crops/<label>/...png      eye (left) + mouth crops for the spot-check sheets
-
-Usage: python scripts/new_raw_check.py --per-label 100 --out /tmp/x
-"""
 import argparse
 from multiprocessing import Pool
 from pathlib import Path

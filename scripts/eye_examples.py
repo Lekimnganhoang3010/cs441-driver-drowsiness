@@ -1,14 +1,3 @@
-"""Contact sheet of eye crops a model got right and wrong, for the report and the video.
-
-    python scripts/eye_examples.py                                # finetune_aug, main, all val people
-    python scripts/eye_examples.py --person dmd_gE_29             # one person (gE_29 wears glasses)
-    python scripts/eye_examples.py --method finetune --person dmd_gE_29
-
-Four rows: closed eyes caught, open eyes correct, closed eyes MISSED, FALSE ALARMS. Each tile is one frame
-(left + right eye crop) with its score P(closed). Frames are picked at random within each row, so the sheet
-is not cherry-picked. The threshold is the best-F1 threshold on ALL val frames, as in the results table.
-Only frames still in data/index.csv are used. Saves stats/eye_examples_<method>_<fold>[_<person>].jpg.
-"""
 import argparse
 
 import numpy as np

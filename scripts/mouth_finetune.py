@@ -1,29 +1,3 @@
-"""Phase 2, steps 5-6 (Person B): fine-tune MobileNetV3-Large for mouth yawn vs no_yawn.
-Mouth counterpart of Person A's eye_finetune.py: same model, two stages, settings, folds, model selection
-and output format, so eye and mouth results compare directly.
-
-    python scripts/mouth_finetune.py --smoke          # 1-minute test run on a few hundred crops
-    python scripts/mouth_finetune.py                  # full run, fold "main"
-    python scripts/mouth_finetune.py --fold dmd2d3s   # cross-dataset (train DMD, test D3S)
-    python scripts/mouth_finetune.py --augment        # step 6: same, with training augmentation
-                                                      #   -> method name "finetune_aug"
-    python scripts/mouth_finetune.py --rescore        # val labels changed, train labels did not:
-                                                      #   re-score the saved epochs, no retraining
-    python scripts/mouth_finetune.py --preview-aug    # save stats/mouth_aug_examples.jpg and exit
-
-Training: stage 1 head only, stage 2 also the last --unfreeze backbone blocks (see eye_finetune.py).
-Raw data: no class weights, no resampling (step 7 rebalancing only if yawn recall is low).
---augment (step 6, TRAINING images only): brightness/contrast jitter, random grayscale, Gaussian blur,
-Gaussian noise (as for the eye) and, instead of the eye's glare spots, a synthetic hand/object covering
-part of the mouth (the most common problem found in the label check).
-
-Model selection: after every epoch the val crops are scored and the epoch with the best val F1 (threshold
-picked on val) is kept -> checkpoints/ (not in git); every epoch is saved in checkpoints/epochs/.
-One mouth crop per frame, so crop rows are frame rows (no L/R averaging).
-
-Output (team format, one row per frame, score = P(yawn)):
-  preds/mouth_<method>_<fold>.csv, preds/logs/mouth_<method>_<fold>.csv (per-epoch loss / val AUC / F1)
-"""
 import argparse
 import random
 import shutil

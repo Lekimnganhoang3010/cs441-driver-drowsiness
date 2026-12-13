@@ -1,22 +1,3 @@
-"""Phase 2, steps 3-4 (Person B): frozen MobileNetV3 features + Logistic Regression / Random Forest
-for mouth yawn vs no_yawn. Mouth counterpart of Person A's eye_frozen.py (same model, folds, format).
-
-    python scripts/mouth_frozen.py                    # fold "main" (splits.csv train -> val)
-    python scripts/mouth_frozen.py --fold dmd2d3s     # train on DMD, test on D3S (cross-dataset)
-    python scripts/mouth_frozen.py --fold d3s2dmd     # train on D3S, test on DMD
-
-What it does
-1. Feature extraction (step 3): every mouth crop in data/index.csv goes once through frozen
-   ImageNet MobileNetV3-Large -> 960 numbers per crop. Cached in features/mouth_mnv3l.npy (not in git).
-2. Classifiers (step 4): Logistic Regression and Random Forest on the train crops' features.
-   No class weights / resampling (TA: first pass on raw data).
-3. Predictions: probability of "yawn" per val/test crop. One mouth crop per frame, so the crop row is
-   the frame row (no L/R averaging):
-       preds/mouth_frozen_lr_<fold>.csv, preds/mouth_frozen_rf_<fold>.csv
-       columns: frame_path, person_id, subset, label (1 = yawn), score (higher = more yawn)
-4. Prints a quick sanity check (AUC, precision / recall / F1 for "yawn"); official numbers come from
-   Person C's evaluation.
-"""
 import argparse
 import time
 

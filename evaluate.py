@@ -1,10 +1,4 @@
-"""Unified evaluation of saved frame-level predictions.
-
-Writes results/comparison.csv, results/per_condition.csv, results/per_person.csv, and
-results/errors.csv. Prediction CSVs follow the repository's agreed five-column format.
-Every method gets its cutoff the same way: best F1 on the file's val rows. Metrics are on the test rows
-when present (cross-dataset folds), else on the val rows (main fold, slightly optimistic).
-"""
+#use to calculate evaluation metrics and output in csv file
 from pathlib import Path
 
 import numpy as np

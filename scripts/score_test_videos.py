@@ -1,27 +1,3 @@
-"""Score every method on the labelled test videos (raw/test_set/*.mp4) for the out-of-domain comparison.
-
-    python scripts/score_test_videos.py --labels stats/test_video_labels_.xlsx
-    python evaluate.py                                   # then: *_testvid / *_testvidface rows
-
-1. Frames every 0.1 s (same times as the label sheets), cropped with detect_video.crop_parts (cropper.py's crops;
-   a turned head keeps its visible eye). Crops are saved as PNG in frames/test_crops/<video>/ (like training,
-   where crops were read back from PNG) and reused on the next run (--recrop to redo).
-2. Labels: each frame gets the eye / mouth label of the time range it falls in (start_sec <= t < end_sec).
-   Frames in an empty range or outside every range are not scored.
-3. Methods: EAR / MAR (score 1-EAR and MAR, as in preds/*_ear_mar_main.csv), frozen + LR / RF (refit on the main
-   split's train crops: same data and seed as preds/*_frozen_*_main.csv), fine-tuned (checkpoints/*_main.pt;
-   finetune_aug when the checkpoint exists). Eye score = mean over the visible eye crops.
-4. Output, team format, one file per task x method x variant:
-     preds/<task>_<method>_testvid.csv      all labelled frames; a frame where the part was not found counts as
-                                            "no alarm" (score -1): what a deployed system would do
-     preds/<task>_<method>_testvidface.csv  only frames where the eye / mouth crop exists (same frames for every
-                                            method): how well each method reads a face it can see
-   Each file starts with that method's main-split val rows (subset=val), so evaluate.py picks the cutoff on the
-   val people, as for every other result, and reports on the video rows (subset=test). Nothing is tuned on the
-   videos.
-5. Also results/test_video_scores.csv: every method's score for EVERY frame (label empty where unlabelled), the
-   continuous stream that scripts/temporal_test_videos.py combines over time.
-"""
 import argparse
 import warnings
 from pathlib import Path

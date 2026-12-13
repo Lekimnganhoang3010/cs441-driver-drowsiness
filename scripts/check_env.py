@@ -1,10 +1,3 @@
-"""Phase 2 environment check (run once before training).
-
-    python scripts/check_env.py
-
-Checks: PyTorch + Apple GPU (mps), MobileNetV3 ImageNet weights load (downloads ~20 MB once),
-data/eye and data/mouth folders load with ImageFolder, and how fast a batch runs on this machine.
-"""
 import sys
 import time
 

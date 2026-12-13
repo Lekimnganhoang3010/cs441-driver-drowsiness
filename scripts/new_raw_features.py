@@ -1,13 +1,4 @@
-"""Per-frame features for every new_raw frame (no crops written): face detection, EAR, MAR, and a
-hand-over-mouth flag. Used by the label-cleaning step (clean_new_raw.py).
 
-Hand flag: MediaPipe HandLandmarker (model/hand_landmarker.task) on the full frame; hand_mouth = fraction of the
-mouth landmark box covered by the hand's landmark box (0 = no hand / no overlap, 1 = fully covered).
-The hand detector needs the face landmarks first, so frames without a face get hand_mouth = NaN.
-
-Usage: python scripts/new_raw_features.py [--limit-file FILES.csv] [--procs 8]
-Output: stats/new_raw_features.csv  (subject,label,file,ok,ear,mar,face_w,hand_mouth)
-"""
 import argparse
 from multiprocessing import Pool
 

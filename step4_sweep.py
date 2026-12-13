@@ -1,19 +1,4 @@
 #!/usr/bin/env python3
-"""EAR/MAR threshold baseline, evaluated on the SAME frames as the ML methods.
-
-Reads data/index.csv (ear / mar columns) and the reference rows from A's and B's
-prediction files (preds/{eye,mouth}_<method>_<fold>.csv). For each fold:
-
-  * threshold is picked on the tune rows, scores are reported on the report rows
-      folds with 'test' rows (dmd2d3s, d3s2dmd): tune = val,   report = test
-      other folds (main):                        tune = val,   report = val (a little optimistic)
-  * metrics: AUC, F1-optimal P/R/F1, confusion matrix, false alarms at fixed recall
-    (threshold from tune AND oracle on report), per-event detection, per-condition
-    table, person-level cluster bootstrap CIs
-  * writes preds/{task}_ear_mar_{fold}.csv (frame_path, person_id, subset, label, score)
-
-Usage:  python step4_sweep.py [--task eye|mouth|both] [--boot 500]
-"""
 import argparse
 import glob
 import os

@@ -1,21 +1,3 @@
-"""One table: AUC / precision / recall / F1 of every method on its train, val and test set, for every split.
-
-    python scripts/split_summary.py          # after evaluate.py (and score_test_videos.py for the main test column)
-
-Splits (fold):
-- main:    train = 12 train people, val = 4 val people, test = the labelled test videos (frames where the part
-           was found, preds/<task>_<method>_testvidface.csv).
-- dmd2d3s: train / val = the DMD people of the main train / val split, test = every D3S person.
-- d3s2dmd: train / val = the D3S people of the main train / val split, test = every DMD person.
-Every set of a split uses the same cutoff per method: best F1 on that split's val rows (as evaluate.py).
-
-Train scores are not saved by the training scripts, so they are computed here and cached in preds/train/:
-EAR / MAR from data/index.csv; frozen LR / RF refit exactly as in *_frozen.py; fine-tuned from
-checkpoints/<task>_<method>_<fold>.pt (a split without a checkpoint has no train row). Eye frame score = mean of the
-L and R crop scores, as in the saved predictions. EAR / MAR use the raw score (1 - EAR, MAR) on every set; the
-cross-dataset preds files store a rescaled version of it, which gives the same AUC and F1.
-Writes results/split_summary.csv.
-"""
 import sys
 
 import numpy as np
