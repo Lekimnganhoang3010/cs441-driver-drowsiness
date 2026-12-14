@@ -1,15 +1,4 @@
-"""Plot the stage-2 learning-rate search (scripts/lr_search.sh): loss and error rate per epoch, per learning rate.
 
-    python scripts/lr_search_plot.py            # re-scores the saved epochs once, then plots
-    python scripts/lr_search_plot.py --replot   # plot from the cached table only
-
-Train loss comes from the training logs (preds/logs/<task>_finetune_lr<lr>_lrsel.csv; mean over the epoch).
-Validation loss and error rate are not in the logs, so every saved epoch (checkpoints/epochs/) is scored again on
-the inner validation people (fold "lrsel"):
-  val loss    binary cross-entropy per crop
-  error rate  share of wrong frames at a 0.5 cutoff (eye frame score = mean of the L and R crops)
-Writes results/lr_search_epochs.csv and results/lr_search.png.
-"""
 import argparse
 
 import numpy as np

@@ -1,13 +1,4 @@
-"""Add D3S to frames/manifest.csv.
 
-D3S ships its annotated frames as raw/d3s/D3SSubjectData/Sub{1,2,3}/{Eyeclose,Neutral,Yawn,Happy}/<frame#>.jpg.
-The frame numbers are global indices into dataset.mp4 (identical to D3SVideoFrames/<frame#>.jpg),
-so these are FRAME-level labels and need no extraction step.
-
-Usage:
-    python scripts/index_d3s.py            # keep every labeled frame
-    python scripts/index_d3s.py --step 5   # keep 1 in 5 within each label folder (fewer near-duplicates)
-"""
 import argparse
 
 from config import RAW, ROOT

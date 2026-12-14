@@ -1,24 +1,4 @@
-"""Add Person B's annotated DMD frames to frames/manifest.csv.
 
-Input: raw/_zips/dmd_Frames.zip (from Person B), laid out as
-    Frames/<subject>/{Eyeclose,Neutral,Yawn}/<subject>_<video>_f<frame>.jpg
-    Frames/manifest.csv     subject, video, frame, ear, mar, label, file
-(the zip also has macOS __MACOSX/ and .DS_Store junk -- ignored)
-
-What this does:
-  1. picks a subsample: every --step-th frame per (subject, label), Yawn every --yawn-step-th
-     (adjacent frames are near-identical; yawn is the scarce class, so it keeps more)
-  2. extracts only those frames to raw/dmd/Frames/... (skips files already there, so re-runs are fast)
-  3. writes rows for source "dmd" into frames/manifest.csv (other sources untouched)
-
-Person ID = dmd_<subject>; v1 and v2 of a subject share it (never split one person across train/val).
-B's ear/mar values are NOT copied -- build_dataset.py recomputes them with scripts/face_metrics.py.
-
-Usage:
-    python scripts/index_dmd.py                      # step 5, yawn step 2  (~19k frames)
-    python scripts/index_dmd.py --step 10            # smaller/faster
-    python scripts/index_dmd.py --step 1 --yawn-step 1   # every frame (~88k, slow to crop)
-"""
 import argparse
 import io
 import time

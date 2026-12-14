@@ -1,12 +1,4 @@
-"""Write splits.csv (person_id, subset) -- split by PERSON, never by frame.
 
-Existing assignments are kept, so adding a new dataset later never moves people
-who were already split (everyone's results stay comparable).
-
-Usage:
-    python scripts/make_splits.py --val d3s_sub3          # choose val people explicitly
-    python scripts/make_splits.py --val-frac 0.25         # random by person for any NEW people
-"""
 import argparse
 import random
 

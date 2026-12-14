@@ -1,17 +1,4 @@
-"""Label spot-check for frame-level sources (Person B).
 
-Computes EAR / MAR per manifest frame with the real cropper's landmarks, then writes
-stats/bad_frames.csv (frame_path, part, person_id, problem, suggested_label, ear, mar).
-
-Rules (thresholds were chosen after eyeballing 100 random crops per class + all flagged crops):
-  eye open   & EAR < 0.12                      -> closed   (blink / closed)
-  eye open   & d3s_sub3 frames 3543-3577       -> drop     (looking down, lids half-closed)
-  eye closed & EAR >= 0.09                     -> drop     (opening/closing transition)
-  mouth yawn & MAR < 0.45                      -> drop     (yawn onset/offset, barely open)
-  mouth no_yawn & MAR >= 0.30                  -> yawn
-
-Usage:  python scripts/label_spotcheck.py
-"""
 import cv2
 import numpy as np
 import pandas as pd

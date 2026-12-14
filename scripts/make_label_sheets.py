@@ -1,13 +1,4 @@
-"""Plain picture sheets for labelling the test videos (stats/test_video_labels_.xlsx).
 
-    python scripts/make_label_sheets.py                       # every .mp4 in raw/test_set/
-    python scripts/make_label_sheets.py --videos raw/test_set/05_man_eyes_closing_day.mp4
-
-One image per video: a frame every 0.1 s (the rate the models are scored at), 10 per row (= 1 s per row), each
-zoomed on the face and stamped with its time. NO model output (no scores, boxes or alerts), so the labeller is not
-pushed towards any method. The zoom only uses MediaPipe's face position; if no face is found the previous zoom
-is kept (full frame before the first face). Writes results/label_sheets/<video stem>.jpg.
-"""
 import argparse
 from pathlib import Path
 
