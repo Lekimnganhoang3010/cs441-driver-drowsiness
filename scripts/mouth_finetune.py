@@ -117,7 +117,7 @@ def rescore(model, loader, evalset, device, tag, method):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--fold", default="main", choices=["main", "dmd2d3s", "d3s2dmd"])
+    ap.add_argument("--fold", default="main", choices=["main", "dmd2d3s", "d3s2dmd", "lrsel"])
     ap.add_argument("--method", default="finetune", help="name used in output files")
     ap.add_argument("--epochs-head", type=int, default=2)
     ap.add_argument("--epochs-ft", type=int, default=4)

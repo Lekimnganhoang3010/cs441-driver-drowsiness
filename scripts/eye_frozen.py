@@ -77,7 +77,15 @@ def load_or_extract(eye, workers):
 
 
 # ---------------------------------------------------------------- folds
+# Learning-rate selection: 3 of the 12 train people act as an inner validation set, so the learning rate is
+# picked without looking at the 4 val people the main split reports on. One D3S person, one with glasses.
+INNER_VAL = ("d3s_sub2", "dmd_gZ_36", "dmd_gB_7")
+
+
 def fold_masks(eye, fold):
+    if fold == "lrsel":
+        inner = eye.person_id.isin(INNER_VAL)
+        return eye.subset.eq("train") & ~inner, eye.subset.eq("train") & inner, pd.Series(False, index=eye.index)
     if fold == "main":
         return eye.subset.eq("train"), eye.subset.eq("val"), pd.Series(False, index=eye.index)
     src_train, src_test = {"dmd2d3s": ("dmd", "d3s"), "d3s2dmd": ("d3s", "dmd")}[fold]
